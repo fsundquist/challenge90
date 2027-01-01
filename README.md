@@ -156,3 +156,11 @@ Den nya RPC:n returnerar endast totalsummor per gruppmedlem av privat aktivitets
 Alla 13 bossar får egna originalillustrationer från en lokal, komprimerad 4×4 WebP-atlas (1536×1024, första 13 cellerna används i befintlig bossordning). Bilden är en del av Vite-bygget och PWA-cachen, ingen extern bildtjänst behövs. HP-panelen visar återstående hälsa, damage, besegrad procent och status; subtil skadeanimation respekterar reducerad rörelse. Bossvyn öppnas från toppen så porträttet syns direkt. Modern, Retro PC och RTS behåller respektive ramar.
 
 Ingen SQL-migration. Inga ändringar i aktiviteter, XP-regler, bossberäkning eller lagring. Test: 52 domäntester, produktionsbygge och `tests/browser_boss_art.py` (13 olika atlaspositioner, lokal bilddekodning, mobilvyn och HP-mätaren) samt befintligt bossregressionstest.
+
+## Version 1.8 – levande bossporträtt
+
+13 ljudlösa, sex sekunder långa lokala MP4-loopar (384×256, H.264). Samma originalillustrationer som v1.7 får mjuk 2,5D-rörelse, individuella ljus- och partikeleffekter, en kort reaktion vid damage samt långsammare och dämpad rörelse vid högst 25 % HP. Besegrade bossar visas som stillbilder. Porträtten är proceduralt animerade, inte nya fullständigt animerade 3D-karaktärer.
+
+Video laddas bara när en aktiv boss syns på skärmen; uppspelningen upphör utanför skärmen eller när appen ligger i bakgrunden. Pausknappen sparar valet på samma enhet. Systemets inställning för reducerad rörelse respekteras. Stillbilden används också när video inte kan spelas. PWA:n cachar endast hämtade filmer och stöder byte-range för offlineuppspelning. Ingen extern media- eller videotjänst krävs.
+
+Förutsätter v1.7. Ingen SQL-migration eller ändring av befintliga aktivitetsregistreringar, XP eller bossregler. Testa med `npm test`, `npm run build` och `python tests/browser_boss_motion.py` mot produktionspreview. Originalfilmerna kan genereras om vid behov med `node scripts/render-boss-motion.mjs` på en utvecklingsmaskin med Playwright, Chromium och ffmpeg; vanlig build behöver inte dessa verktyg.

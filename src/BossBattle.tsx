@@ -3,9 +3,11 @@ import {Shield,ChevronLeft,ChevronRight,Swords,Trophy,Users} from 'lucide-react'
 import {BOSS_DAY_DAMAGE,BOSS_TEAM_DAMAGE,BOSS_WIN_XP,type BossInfo} from './boss'
 import {dayLabel} from './domain'
 import bossAtlas from './assets/boss-atlas.webp'
+import {BossMotion} from './BossMotion'
 type Names={id:string;name:string}[]
 function BossCard({info,week,onOpen}:{info:BossInfo;week:BossInfo['current'];onOpen?:()=>void}){
  const remainingPercent=week.hp?Math.max(0,Math.min(100,week.remaining/week.hp*100)):0
+ const weak=info.enabled&&week.hp>0&&!week.won&&remainingPercent<=25
  const cell=(week.number-1)%16
  const previous=useRef({number:week.number,hp:week.hp,remaining:week.remaining})
  const [hit,setHit]=useState(0)
@@ -21,8 +23,9 @@ function BossCard({info,week,onOpen}:{info:BossInfo;week:BossInfo['current'];onO
   setHit(0)
  },[week.number,week.hp,week.remaining])
  return <section className="panel boss-card space-y-4">
-  <div className={`boss-portrait relative overflow-hidden ${week.won?'boss-defeated':''}`}>
+  <div className={`boss-portrait relative overflow-hidden ${week.won?'boss-defeated':''} ${weak?'boss-weakened':''} ${hit>0?'boss-taking-hit':''}`}>
    <div className="boss-art" role="img" aria-label={`Illustration av ${week.name}`} style={{backgroundImage:`url(${bossAtlas})`,backgroundPosition:`${(cell%4)/3*100}% ${Math.floor(cell/4)/3*100}%`}}/>
+   <BossMotion key={week.number} number={week.number} weak={weak} defeated={week.won}/>
    <div className="boss-shade" aria-hidden="true"/>
    <div className="boss-top">
     <span>Vecka {week.number}/{info.weeks.length}</span>
