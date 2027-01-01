@@ -218,3 +218,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .boss-taking-hit .boss-art,.boss-taking-hit .boss-motion-video{animation:boss-recoil .48s ease-out}
 @keyframes boss-recoil{0%,100%{transform:scale(1.002)} 24%{transform:scale(1.025) translateX(-.6%)} 55%{transform:scale(1.015) translateX(.35%)}}
 @media(prefers-reduced-motion:reduce){.boss-motion-video{transition:none}.boss-taking-hit .boss-art,.boss-taking-hit .boss-motion-video{animation:none}}
+
+/* Privacy dialogs use the browser's modal focus management on mobile and desktop. */
+.privacy-dialog{margin:auto;box-shadow:0 12px 40px #0005}
+.privacy-dialog::backdrop{background:#0009}
+.privacy-dialog:focus-visible{outline:2px solid var(--app-strong)}

@@ -164,3 +164,30 @@ Ingen SQL-migration. Inga ändringar i aktiviteter, XP-regler, bossberäkning el
 Video laddas bara när en aktiv boss syns på skärmen; uppspelningen upphör utanför skärmen eller när appen ligger i bakgrunden. Pausknappen sparar valet på samma enhet. Systemets inställning för reducerad rörelse respekteras. Stillbilden används också när video inte kan spelas. PWA:n cachar endast hämtade filmer och stöder byte-range för offlineuppspelning. Ingen extern media- eller videotjänst krävs.
 
 Förutsätter v1.7. Ingen SQL-migration eller ändring av befintliga aktivitetsregistreringar, XP eller bossregler. Testa med `npm test`, `npm run build` och `python tests/browser_boss_motion.py` mot produktionspreview. Originalfilmerna kan genereras om vid behov med `node scripts/render-boss-motion.mjs` på en utvecklingsmaskin med Playwright, Chromium och ffmpeg; vanlig build behöver inte dessa verktyg.
+
+## Version 1.9 – integritet och säkerhet
+
+Förutsätter v1.8. Lägg först till repository-variabeln `VITE_PRIVACY_CONTACT` med en offentlig e-postadress som du bevakar (Settings → Secrets and variables → Actions → Variables). Kör sedan `supabase/migrations/20270101_privacy.sql` i Supabase SQL Editor och publicera patchen. Migreringen är additiv och idempotent: ingen befintlig användare, träningsregistrering eller delningsinställning tas bort eller ändras. Den maskerar dock eventuella e-postliknande visningsnamn i gruppens API-svar och hindrar nya sådana visningsnamn.
+
+### Administratörens raderingsrutin
+Kontointegritet finns i sidfoten för alla inloggade, även innan de anslutit till en grupp. Begäran sparas serverbaserat för just det autentiserade kontot, kan återkallas och visas inte för andra. Ingen automatisk radering eller e-postavisering sker. **Kontrollera kön regelbundet** i Supabase SQL Editor:
+```sql
+select user_id, requested_at
+from public.account_deletion_requests
+order by requested_at;
+```
+Kontrollera identiteten i Authentication → Users med exakt samma UUID och kontakta användaren vid behov. När du har beslutat att genomföra just den begäran:
+```sql
+select challenge90_admin.process_account_deletion('ERSÄTT-MED-ANVÄNDARENS-UUID'::uuid);
+```
+Funktionen körs som SQL Editor-användaren (security invoker), ligger i ett separat icke-exponerat schema, låser begäran och avbryter om den har återkallats. Den gör en permanent radering av Auth-användaren och tillhörande medlem, aktiviteter, gilla-markeringar och begäran genom befintliga främmande nycklar. **Kör aldrig med ett UUID om du inte har kontrollerat att rätt användare begärt radering.** Gruppens härledda statistik kan räknas om. En tidigare JWT kan vara giltig tills den löper ut, men raderade medlems-/Auth-rader gör att den inte kan komma åt gruppen, skapa aktiviteter eller ansluta igen. Supabase-backuper och tekniska loggar hanteras efter sina egna gallringsregler; appen kan inte radera dem direkt. Informera användaren om utfallet och hantera övriga rättighetsbegäranden via kontaktadressen.
+
+### Säkerhetskontroll (kod, lokal databas och drift)
+- Lösenord skickas från webbläsaren direkt via HTTPS till Supabase Auth, som lagrar saltade bcrypt-hashar. Inget lösenord eller service-role-nyckel lagras av appen. Supabase SDK hanterar sessioner lokalt. Inloggning blockerar inte gamla lösenord under åtta tecken; registrering och återställning kräver minst åtta i klienten. **Kontrollera serverns faktiska lösenordsregler i Authentication:** välj minst 12 tecken och läckta lösenordsskydd om tillgängligt. Verifiera e-post när SMTP är ordnat; utan verifiering vet du inte att någon äger registrerad adress. Skydda även dina GitHub-/Supabase-administratörskonton med MFA.
+- Frontendbygget avvisar secret-/service_role-nyckel, kräver HTTPS till backend och giltig policykontakt. GitHub Actions stoppar en produktionsdeployment som saknar konfiguration. Publik anon-/publishable-nyckel är avsedd för frontend, inte ett lösenord. GitHub Pages är statisk, publik hosting; inga användaruppgifter läggs i repo eller byggartefakter. Kontrollera Settings → Pages → Enforce HTTPS. Service workern hanterar bara appens egna statiska resurser; Supabase-auth/data cachas inte av den. GitHub rekommenderar inte Pages för känsliga transaktioner, så lösningen är inte en plattform för journaldata eller en fullständig säkerhetscertifiering.
+- Kör `supabase/security-check.sql` i SQL Editor (skrivskyddad kontroll av RLS, tabellgrants, RPC-grants, antal maskerade namn och pågående raderingsbegäranden). Kontrollera förväntade värden i kommentarerna; om de avviker, utred innan drift. Testa också med två testkonton i olika grupper och ett utloggat fönster, inte med riktiga uppgifter. Lösenord och inloggningsadresser exponeras inte i gruppfunktionerna; egna uppgifter är tillgängliga i den egna Auth-sessionen. Privata anteckningar delas inte. Frivilligt inskrivna känsliga uppgifter bör undvikas.
+- Policytexten är ett konkret utkast för denna privata app, inte ett juridiskt godkännande. Före publicering: kontrollera att kontakt, ansvarig, behandlingsgrunder, lagring och leverantörernas villkor stämmer, bestäm en operativ gallringsfrist och följ den. Ingen automatisk gallring av befintlig data införs. Verifiera eventuell personuppgiftsbiträdesöverenskommelse, internationella överföringar och backup-/loggretention med leverantörerna. Behandla rättighetsbegäranden utan onödigt dröjsmål och normalt inom en månad om GDPR är tillämplig.
+
+Referenser: [Supabase password security](https://supabase.com/docs/guides/auth/password-security), [API keys](https://supabase.com/docs/guides/getting-started/api-keys), [User management](https://supabase.com/docs/guides/auth/managing-user-data), [GitHub Pages HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https), [IMY – rättigheter](https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/de-registrerades-rattigheter/).
+
+Tester: `npm test`, `node tests/privacy-db.mjs`, `npm run build` och `python tests/browser_privacy.py` mot produktionspreview med testkonfiguration. Lokal databassimulering är inte verifiering av den verkliga Supabase-instansen.
