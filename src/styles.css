@@ -174,8 +174,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  [data-appearance=rts] .app-nav,[data-appearance=retro] .app-nav{flex-wrap:wrap}
  [data-appearance=rts] .app-nav button,[data-appearance=retro] .app-nav button{flex:1;justify-content:center}
 }
-.boss-portrait{background-image:radial-gradient(ellipse at 10% 50%,var(--app-progress),transparent 65%);border:1px solid var(--app-border)}
-.boss-emblem{display:grid;place-items:center;flex-shrink:0;width:74px;height:74px;border-radius:28% 42% 28% 42%;border:2px solid var(--app-accent);background:var(--app-dark);box-shadow:0 0 0 5px #ffffff12,inset 0 0 18px #ffffff22}
-.boss-emblem span{font-size:38px;line-height:1}
-[data-appearance=retro] .boss-portrait,[data-appearance=retro] .boss-emblem{border-radius:2px;border-style:outset}
-[data-appearance=rts] .boss-portrait,[data-appearance=rts] .boss-emblem{border-radius:var(--rts-radius);box-shadow:var(--rts-shadow)}
+/* Original local boss art and combat HUD. The atlas has 16 equal tiles,
+   of which the first 13 match the ordered challenge boss list. */
+.boss-card{overflow:hidden}
+.boss-portrait{aspect-ratio:3/2;isolation:isolate;border-radius:20px;border:1px solid var(--app-border);background:#161b28}
+.boss-art{position:absolute;inset:0;background-size:400% 400%;background-repeat:no-repeat;transform:scale(1.002)}
+.boss-shade{position:absolute;inset:0;background:linear-gradient(180deg,#07101bd9 0%,transparent 24%,transparent 48%,#070b13c9 80%,#070b13f5 100%);pointer-events:none}
+.boss-top{position:absolute;inset:12px 12px auto;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+.boss-top>span{display:inline-flex;align-items:center;gap:5px;border:1px solid #ffffff40;background:#101725b5;padding:4px 8px;border-radius:6px}
+.boss-top .boss-status-won{background:#123b2be6;color:#bef5d2;border-color:#76df9b}
+.boss-caption{position:absolute;inset:auto 14px 12px;color:#fff;text-shadow:0 2px 6px #000}
+.app-main .boss-caption .boss-name{color:#fff;font-size:clamp(1.35rem,5.5vw,2.1rem);font-weight:900;line-height:1.04;letter-spacing:-.03em}
+.boss-caption p{font-size:12px;color:#dce7f1;margin-top:5px;font-weight:600}
+.boss-health{display:grid;gap:7px;padding:12px;border:1px solid #8e3c4d;border-radius:13px;background:#1f1822;color:#fff}
+.boss-health-label{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.boss-health-label:last-child{color:#edc0c6}
+.boss-hp-track{height:24px;position:relative;overflow:hidden;border:1px solid #975160;background:#3e2732;border-radius:6px;box-shadow:inset 0 2px 5px #0009}
+.boss-hp-fill{height:100%;background:linear-gradient(180deg,#fe7e85,#c7374c 45%,#92293d);box-shadow:0 0 10px #df455b90;transition:width .6s ease}
+.boss-hp-track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffe3e34d calc(10% - 1px) 10%);pointer-events:none}
+.boss-hp-value{z-index:1;position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 -1px 3px #000}
+.boss-health-won{border-color:#447458;background:#162d25}
+.boss-health-won .boss-health-label:last-child{color:#bee9ca}
+.boss-health-won .boss-hp-track{border-color:#447458;background:#243b31}
+.boss-defeated .boss-art{filter:saturate(.6)}
+.boss-hit{position:absolute;z-index:2;left:50%;top:38%;transform:translateX(-50%);white-space:nowrap;font-size:28px;font-weight:900;color:#ffb6b9;text-shadow:0 2px 7px #000,0 0 8px #f44860;pointer-events:none;animation:boss-impact 1.6s ease-out both}
+@keyframes boss-impact{0%{opacity:0;transform:translate(-50%,10px)} 15%{opacity:1;transform:translate(-50%,0)} 65%{opacity:1} 100%{opacity:0;transform:translate(-50%,-24px)}}
+@media(prefers-reduced-motion:reduce){.boss-hit{animation:none}.boss-hp-fill{transition:none}}
+[data-appearance=retro] .boss-portrait,[data-appearance=retro] .boss-health,[data-appearance=retro] .boss-hp-track{border-radius:0;border-style:outset;border-width:2px}
+[data-appearance=retro] .boss-top>span{border-radius:0}
+[data-appearance=rts] .boss-portrait,[data-appearance=rts] .boss-health{border-radius:var(--rts-radius);box-shadow:var(--rts-shadow)}
+[data-appearance=rts] .boss-portrait{border:2px solid var(--app-accent-edge)}
+@media(min-width:640px){.boss-card .boss-portrait{max-height:420px;aspect-ratio:3/2;width:100%;max-width:630px;margin-inline:auto}}
+[data-appearance=retro] .boss-caption .boss-name{border:0;padding:0}

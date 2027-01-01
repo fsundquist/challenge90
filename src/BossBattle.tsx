@@ -1,18 +1,48 @@
-import {useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Shield,ChevronLeft,ChevronRight,Swords,Trophy,Users} from 'lucide-react'
 import {BOSS_DAY_DAMAGE,BOSS_TEAM_DAMAGE,BOSS_WIN_XP,type BossInfo} from './boss'
 import {dayLabel} from './domain'
+import bossAtlas from './assets/boss-atlas.webp'
 type Names={id:string;name:string}[]
 function BossCard({info,week,onOpen}:{info:BossInfo;week:BossInfo['current'];onOpen?:()=>void}){
- const percent=week.hp?Math.min(100,week.damage/week.hp*100):0
- return <section className="panel space-y-4">
-  <div className="boss-portrait rounded-2xl bg-app-dark text-app-accent p-5 flex items-center gap-4 relative overflow-hidden">
-   <div className="boss-emblem" aria-hidden="true"><span>{week.icon}</span></div>
-   <div className="relative min-w-0 flex-1"><p className="text-xs text-white/80 font-semibold">Veckans boss · {week.number}/{info.weeks.length}</p><h2 className="text-xl font-black text-white break-words">{week.name}</h2><p className="text-xs text-white/70">{dayLabel(week.start)} – {dayLabel(week.end)}</p></div>
+ const remainingPercent=week.hp?Math.max(0,Math.min(100,week.remaining/week.hp*100)):0
+ const cell=(week.number-1)%16
+ const previous=useRef({number:week.number,hp:week.hp,remaining:week.remaining})
+ const [hit,setHit]=useState(0)
+ useEffect(()=>{
+  const old=previous.current
+  previous.current={number:week.number,hp:week.hp,remaining:week.remaining}
+  if(old.number!==week.number||old.hp!==week.hp){setHit(0);return}
+  if(old.remaining>week.remaining){
+   setHit(old.remaining-week.remaining)
+   const timer=setTimeout(()=>setHit(0),1600)
+   return()=>clearTimeout(timer)
+  }
+  setHit(0)
+ },[week.number,week.hp,week.remaining])
+ return <section className="panel boss-card space-y-4">
+  <div className={`boss-portrait relative overflow-hidden ${week.won?'boss-defeated':''}`}>
+   <div className="boss-art" role="img" aria-label={`Illustration av ${week.name}`} style={{backgroundImage:`url(${bossAtlas})`,backgroundPosition:`${(cell%4)/3*100}% ${Math.floor(cell/4)/3*100}%`}}/>
+   <div className="boss-shade" aria-hidden="true"/>
+   <div className="boss-top">
+    <span>Vecka {week.number}/{info.weeks.length}</span>
+    {week.won?<span className="boss-status boss-status-won"><Trophy size={14}/> Besegrad</span>:<span className="boss-status">{week.closed?'Avslutad':info.enabled?'Pågående':'Väntar'}</span>}
+   </div>
+   {hit>0&&<div className="boss-hit" aria-hidden="true">−{hit} HP</div>}
+   <div className="boss-caption">
+    <h2 className="boss-name">{week.name}</h2>
+    <p>{dayLabel(week.start)} – {dayLabel(week.end)}</p>
+   </div>
   </div>
   {!info.enabled?<p className="muted">Bossen aktiveras när minst två personer deltar.</p>:<>
-   <div className="flex justify-between items-center gap-2"><p className="text-sm font-semibold">{week.won?'Besegrad!':week.closed?'Veckan avslutad':'Bossens hälsa'}</p><span className="font-black tabular-nums">{week.remaining.toLocaleString('sv-SE')} / {week.hp.toLocaleString('sv-SE')} HP</span></div>
-   <div role="progressbar" aria-label="Bossens återstående hälsa" aria-valuenow={week.remaining} aria-valuemin={0} aria-valuemax={week.hp} className="rounded-full bg-app-track overflow-hidden h-3"><div className="bg-app-progress h-full rounded-full" style={{width:(100-percent)+'%'}}/></div>
+   <div className={`boss-health ${week.won?'boss-health-won':''}`}>
+    <div className="boss-health-label"><p className="text-sm font-bold">{week.won?'Besegrad!':'Bossens hälsa'}</p><p className="font-black tabular-nums">{week.remaining.toLocaleString('sv-SE')} / {week.hp.toLocaleString('sv-SE')} HP</p></div>
+    <div role="progressbar" aria-label="Bossens återstående hälsa" aria-valuenow={week.remaining} aria-valuemin={0} aria-valuemax={week.hp} className="boss-hp-track">
+      <div className="boss-hp-fill" style={{width:remainingPercent+'%'}}/>
+      <span className="boss-hp-value" aria-hidden="true">{Math.round(remainingPercent)} %</span>
+    </div>
+    <div className="boss-health-label text-sm"><span>{week.damage.toLocaleString('sv-SE')} damage</span><span className="font-bold">{100-Math.round(remainingPercent)} % besegrad</span></div>
+   </div>
    <div className="flex items-center gap-2 text-sm"><Trophy size={18} className="text-app-strong"/><b>{week.won?'Alla har fått':'Belöning till alla:'} {BOSS_WIN_XP} XP</b></div>
   </>}
   {onOpen&&<button className="secondary w-full" onClick={onOpen}>Boss Battles</button>}
@@ -20,6 +50,7 @@ function BossCard({info,week,onOpen}:{info:BossInfo;week:BossInfo['current'];onO
 }
 export function BossSummary({info,onOpen}:{info:BossInfo;onOpen:()=>void}){return <BossCard info={info} week={info.current} onOpen={onOpen}/>}
 export function BossPage({info,members,onBack}:{info:BossInfo;members:Names;onBack:()=>void}){
+ useLayoutEffect(()=>{window.scrollTo(0,0)},[])
  const [index,setIndex]=useState(info.selected)
  const last=info.selected,w=info.weeks[Math.min(index,last)]||info.current
  return <div className="space-y-5">

@@ -150,3 +150,9 @@ Fem nya märken: Balanced Warrior (4 balanserade veckor), Iron Body (20 styrkeda
 Den nya RPC:n returnerar endast totalsummor per gruppmedlem av privat aktivitetsbaserad bonus (tidigare variation, tidigare intensitet och balans), samt gemensamt brytdatum; inte enskilda kriterier, intensiteter, typer, datum eller anteckningar. Egna detaljer räknas i klienten av samma regler. Den gamla funktionen finns kvar för kompatibilitet med äldre klienter, men används inte av v1.6.
 
 **Verifiering:** 52 automatiserade tester, produktionsbuild, isolerat SQL-regressionstest (kör migreringen två gånger och kontrollerar aktiviteter/medlemskap, separata grupper, rollbehörigheter, exakta poäng, korrigering) samt mobiltest av bonusar, bossdamage, registrering/radering, feed och omladdning. Verifiera den riktiga deploymenten efter installation och ladda om appen på mobilen.
+
+## Version 1.7 – illustrerade Boss Battles
+
+Alla 13 bossar får egna originalillustrationer från en lokal, komprimerad 4×4 WebP-atlas (1536×1024, första 13 cellerna används i befintlig bossordning). Bilden är en del av Vite-bygget och PWA-cachen, ingen extern bildtjänst behövs. HP-panelen visar återstående hälsa, damage, besegrad procent och status; subtil skadeanimation respekterar reducerad rörelse. Bossvyn öppnas från toppen så porträttet syns direkt. Modern, Retro PC och RTS behåller respektive ramar.
+
+Ingen SQL-migration. Inga ändringar i aktiviteter, XP-regler, bossberäkning eller lagring. Test: 52 domäntester, produktionsbygge och `tests/browser_boss_art.py` (13 olika atlaspositioner, lokal bilddekodning, mobilvyn och HP-mätaren) samt befintligt bossregressionstest.
