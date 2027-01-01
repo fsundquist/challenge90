@@ -95,3 +95,15 @@ Märken: Första steget, On fire (7 dagar i rad), Unstoppable (14 dagar i rad), 
 - Grund-XP: 100 per godkänd dag. Bonus 25 XP för dagens träningsledare efter dagens slut (minst två deltagare uppnått dagsmålet; minuter över 60 räknas inte; alla delade förstaplatser får bonus). 50 XP per helt, icke-överlappande sjudagarsblock i en streak. 20 XP en gång per aktivitetstyp med minst 30 minuter totalt. 5 XP per godkänd dag med minst 30 minuter på intensitet 3–5; inget extra för högre intensitet.
 - Resultattavlan kan sorteras på godkända dagar eller XP. XP härleds retroaktivt från aktuella registreringar; ändringar kan påverka tidigare bonusar (även andra deltagares ledarbonus). Gruppens XP visar summerad bonus, inte enskilda privata pass. Den exakta intensiteten visas endast i den egna journalen eller om delning aktiverats.
 - 25 domäntester, webbläsartester och isolerad SQL-verifiering har passerat. `tests/feed-db.mjs` kan återupprepas i en tom PGlite-databas genom att installera `@electric-sql/pglite` separat (`npm install --no-save --package-lock=false @electric-sql/pglite`) och köra `node tests/feed-db.mjs`. Kör aldrig testfilen mot den riktiga databasen. Testerna för webbläsaren finns i `tests/browser_feed.py` och `tests/browser_rewards.py`.
+
+## Version 1.3 – veckoutmaningar, lagmål och fraktioner
+
+Kör först `supabase/migrations/20270101_xp_factions.sql` i Supabase SQL Editor (förutsätter v1.2). Migreringen är additiv och kan köras igen. Befintliga användare, registreringar och deras tidigare XP-regler bevaras. Publicera sedan frontend.
+
+- Under Märken väljer varje medlem Terran, Protoss eller Zerg. Valet sparas i medlemskapet; Terran är standard. Alla fraktioner använder samma sex XP-trösklar. Enhetsnamnen är nivåetiketter, utan spelgrafik. Fraktionsbyten påverkar inte XP.
+- Veckorna räknas från challengens start, sju dagar i taget; sista veckan kan vara kortare. Fem roterande veckoutmaningar ger 40 XP per avklarad vecka. Tidigare veckor räknas automatiskt.
+- Lagmål: minst 80 % godkända deltagardagar per vecka. När hela gruppen når dagsmålet får varje medlem 10 XP efter dagens slut (minst två medlemmar). Bonusar härleds från aktuella registreringar och medlemskap; korrigeringar och nya medlemmar kan ändra tidigare bonusar.
+- Veckostatistik, historik, personliga rekord och lokala firanden vid mål, märken, nivåer och veckoutmaningar. Historik firas inte automatiskt vid första besöket. Rekord i träningsminuter ger inte extra XP. Animationerna respekterar reducerad rörelse.
+- Inga påminnelser i denna version.
+
+Test: `npm test` (37 tester), `npm run build`, samt `node tests/factions-db.mjs` i isolerad PGlite enligt instruktionerna ovan. Produktionsdatabasen och deployen verifieras separat efter installation.

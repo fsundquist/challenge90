@@ -11,3 +11,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .secondary{@apply rounded-xl border border-stone-300 px-4 py-2.5 font-semibold hover:bg-stone-100}
  .muted{@apply text-sm text-stone-500}
 }
+@keyframes celebrate-fall {
+  0% { transform: translateY(-18px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(180px) rotate(420deg); opacity: 0; }
+}
+.animate-celebrate { animation: celebrate-fall 1.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .animate-celebrate { animation: none; display: none; } }

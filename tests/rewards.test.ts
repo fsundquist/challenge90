@@ -17,7 +17,7 @@ describe('gamification',()=>{
  it('unlocks 30/60/90 milestones',()=>{expect(unlocked(series(29),'bronze')).toBe(false);expect(unlocked(series(30),'bronze')).toBe(true);expect(unlocked(series(60),'silver')).toBe(true);expect(unlocked(series(90),'legend')).toBe(true)})
  it('counts unique activity kinds, not sessions',()=>{expect(unlocked(series(7),'variety')).toBe(false);expect(unlocked(['Rodd','Promenad','Cykling','Löpning','Simning'].map(k=>entry(0,6,k)),'variety')).toBe(true)})
  it('requires a prior successful day and missed day before comeback',()=>{expect(unlocked(series(7,3),'comeback')).toBe(false);expect(unlocked(series(8),'comeback')).toBe(false);expect(unlocked([entry(0),...series(7,2)],'comeback')).toBe(true)})
- it('recomputes after correction without mutating entries',()=>{const a=series(10);const copy=JSON.stringify(a);expect(reward(a).xp).toBe(1070);expect(reward(a.slice(1)).xp).toBe(970);expect(JSON.stringify(a)).toBe(copy)})
+ it('recomputes after correction without mutating entries',()=>{const a=series(10);const copy=JSON.stringify(a);expect(reward(a).xp).toBe(1150);expect(reward(a.slice(1)).xp).toBe(1050);expect(JSON.stringify(a)).toBe(copy)})
 })
 
 describe('v1.2 XP bonuses',()=>{

@@ -1,0 +1,27 @@
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote'])
+ ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
+ pg=ctx.new_page(); errors=[];pg.on('pageerror',lambda e: errors.append(str(e)))
+ pg.goto('http://127.0.0.1:4173/')
+ pg.get_by_role('button',name='Veckostatistik').click()
+ pg.get_by_role('heading',name='Din träningsvecka').wait_for()
+ pg.get_by_role('button',name='Föregående vecka').click()
+ pg.get_by_role('heading',name='Vecka 1',exact=True).wait_for()
+ pg.get_by_role('button',name='Nästa vecka').click()
+ pg.get_by_role('heading',name='Vecka 2',exact=True).wait_for()
+ pg.get_by_role('heading',name='Personliga rekord').wait_for()
+ pg.get_by_role('button',name='Gruppen',exact=True).last.click()
+ pg.get_by_role('heading',name='Gruppmål').wait_for()
+ pg.get_by_role('button',name='Märken').last.click()
+ pg.get_by_role('button',name='Zerg',exact=False).click()
+ pg.get_by_role('heading',name='Zergling',exact=True).wait_for()
+ pg.get_by_role('button',name='Protoss',exact=False).click()
+ pg.get_by_role('heading',name='Zealot',exact=True).wait_for()
+ pg.reload()
+ pg.get_by_role('heading',name='Zealot',exact=True).wait_for()
+ assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
+ assert not errors,errors
+ print('PASS: weekly navigation, records, group goal, faction selection and persistence')
+ b.close()

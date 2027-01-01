@@ -1,20 +1,17 @@
+import {FACTIONS,type Faction} from './factions'
+import {weekInfo} from './weekly'
 import {dates, kinds, stats, sumActivities, today, type Activity, type Challenge} from './domain'
 
 export const XP_PER_DAY = 100
-export const LEVELS = [
-  {level:1, title:'Startklar', xp:0},
-  {level:2, title:'På gång', xp:1000},
-  {level:3, title:'Kämpe', xp:2000},
-  {level:4, title:'Uthållig', xp:3000},
-  {level:5, title:'Maskinen', xp:6000},
-  {level:6, title:'Legenden', xp:9000},
-] as const
+export const XP_THRESHOLDS = [0,1000,2000,3000,6000,9000] as const
+export const factionLevels=(faction:Faction)=>XP_THRESHOLDS.map((xp,i)=>({level:i+1,title:FACTIONS[faction].units[i],xp}))
 
-export function levelProgress(done:number,bonus=0) {
+export function levelProgress(done:number,bonus=0,faction:Faction='terran') {
   const xp = Math.max(0, done) * XP_PER_DAY + Math.max(0,bonus)
-  const level = [...LEVELS].reverse().find(l => xp >= l.xp) || LEVELS[0]
-  const next = LEVELS.find(l => l.level === level.level + 1) || null
-  return {xp, level, next, percent:next ? Math.min(100, (xp-level.xp)/(next.xp-level.xp)*100) : 100,
+  const levels=factionLevels(faction)
+  const level = [...levels].reverse().find(l => xp >= l.xp) || levels[0]
+  const next = levels.find(l => l.level === level.level + 1) || null
+  return {xp, level, next, faction, levels, percent:next ? Math.min(100, (xp-level.xp)/(next.xp-level.xp)*100) : 100,
     remainingXp:next ? next.xp-xp : 0}
 }
 
@@ -43,7 +40,7 @@ export type Achievement = {
   id:string; icon:string; name:string; description:string;
   current:number; target:number; unlocked:boolean
 }
-export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[]) {
+export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='terran') {
   const elapsed = dates(c).filter(d => d <= now)
   const validDates = new Set(elapsed)
   const valid = entries.filter(e => validDates.has(e.activity_date) && e.minutes > 0)
@@ -74,8 +71,9 @@ export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDa
     badge('variety','🌈','Allrounder','5 olika aktivitetstyper',types,5),
     badge('comeback','🤝','Comeback','7 dagar i rad efter en missad dag',comebackBest,7),
   ]
-  const bonuses={...sharedBonuses(c,daily,groupDaily,now),...activityBonuses(c,valid,now)}
+  const w=weekInfo(c,daily,groupDaily,now)
+  const bonuses={...sharedBonuses(c,daily,groupDaily,now),...activityBonuses(c,valid,now),weekly:w.weekly,group:w.group}
   const bonus=Object.values(bonuses).reduce((a,b)=>a+b,0)
-  return {...levelProgress(s.done,bonus),bonuses,base:s.done*XP_PER_DAY, achievements, unlocked:achievements.filter(a=>a.unlocked).length}
+  return {...levelProgress(s.done,bonus,faction),bonuses,base:s.done*XP_PER_DAY, achievements, unlocked:achievements.filter(a=>a.unlocked).length}
 }
 export type Rewards = ReturnType<typeof getRewards>

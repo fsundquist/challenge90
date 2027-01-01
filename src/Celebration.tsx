@@ -1,0 +1,38 @@
+import {useEffect,useRef,useState} from 'react'
+import {Sparkles,X} from 'lucide-react'
+import type {Rewards} from './rewards'
+import type {WeekInfo} from './weekly'
+type Snapshot={level:number;badges:string[];weeks:number[];goalDay:string}
+export function newMilestones(previous:Snapshot,next:Snapshot,reward:Rewards,info:WeekInfo){
+ const messages:string[]=[]
+ if(next.level>previous.level)messages.push(`Ny nivå: ${reward.level.title}!`)
+ const badges=reward.achievements.filter(a=>next.badges.includes(a.id)&&!previous.badges.includes(a.id))
+ if(badges.length)messages.push(...badges.map(a=>`Nytt märke: ${a.name}!`))
+ const weeks=info.weeks.filter(w=>next.weeks.includes(w.number)&&!previous.weeks.includes(w.number))
+ if(weeks.length)messages.push(...weeks.map(w=>`Veckoutmaning klar: ${w.mission.name}!`))
+ if(next.goalDay&&next.goalDay!==previous.goalDay)messages.push('Dagens mål uppnått!')
+ return messages
+}
+export default function Celebration({identity,reward,info,goalDay}:{identity:string;reward:Rewards;info:WeekInfo;goalDay:string}){
+ const [messages,setMessages]=useState<string[]>([]),prev=useRef<{key:string,value:Snapshot}|null>(null)
+ const snapshot:Snapshot={level:reward.level.level,badges:reward.achievements.filter(a=>a.unlocked).map(a=>a.id),weeks:info.weeks.filter(w=>w.mission.complete).map(w=>w.number),goalDay}
+ const signature=JSON.stringify(snapshot)
+ useEffect(()=>{
+  // Baseline on first visit. Only celebratory history, no activity details or account data, is kept.
+  const key='challenge90-celebrate-v1:'+identity
+  let old=prev.current?.key===key?prev.current.value:null
+  if(!old){try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored&&Number.isInteger(stored.level)&&Array.isArray(stored.badges)&&Array.isArray(stored.weeks)&&typeof stored.goalDay==='string')old=stored}catch{}}
+  const current=JSON.parse(signature) as Snapshot
+  if(old){const next=newMilestones(old,current,reward,info);if(next.length)setMessages(next)}
+  prev.current={key,value:current}
+  try{localStorage.setItem(key,signature)}catch{}
+ },[identity,signature])
+ useEffect(()=>{if(!messages.length)return;const id=setTimeout(()=>setMessages([]),6500);return()=>clearTimeout(id)},[messages])
+ if(!messages.length)return null
+ return <div className="fixed inset-x-3 top-4 sm:left-auto sm:right-6 sm:max-w-sm z-40 pointer-events-none">
+  <div role="status" className="pointer-events-auto bg-[#13251f] text-white rounded-2xl shadow-xl p-4 flex gap-3 relative overflow-hidden">
+   <div className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">{Array.from({length:18},(_,i)=><span key={i} className="absolute w-2 h-3 rounded-sm animate-celebrate" style={{left:`${(i*37)%100}%`,background:['#c7f36a','#f7d46c','#74b894','#f1b6ab'][i%4],animationDelay:`${(i%5)*0.07}s`}}/>)}</div>
+   <Sparkles size={25} className="shrink-0 text-[#c7f36a]"/><div className="flex-1 min-w-0 relative"><p className="font-black text-lg">Snyggt jobbat!</p>{messages.slice(0,4).map(m=><p key={m} className="text-sm">{m}</p>)}{messages.length>4&&<p className="text-sm">+{messages.length-4} till</p>}</div><button type="button" className="shrink-0 self-start relative" onClick={()=>setMessages([])} aria-label="Stäng firande"><X size={20}/></button>
+  </div>
+ </div>
+}

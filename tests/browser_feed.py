@@ -25,7 +25,7 @@ with sync_playwright() as p:
  pg.get_by_role('button',name='Registrera aktivitet').click()
  pg.get_by_role('button',name='Intensitet 3: Medel').click()
  pg.get_by_role('button',name='Spara aktivitet').click()
- pg.get_by_text('Dagens mål är uppnått!').wait_for()
+ pg.get_by_text('Dagens mål är uppnått!').first.wait_for()
  pg.get_by_text('Intensitet 3/5',exact=True).wait_for()
  pg.get_by_role('button',name='Gruppen',exact=True).last.click()
  pg.get_by_role('button',name='XP',exact=True).click()
