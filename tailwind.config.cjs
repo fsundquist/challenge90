@@ -1,1 +1,2 @@
-module.exports={content:["./index.html","./src/**/*.{ts,tsx}"],theme:{extend:{fontFamily:{sans:["Inter","system-ui","sans-serif"]}}},plugins:[]}
+const tokens=['page','surface','soft','track','ink','muted','faint','border','line','control','dark','accent','accent-hover','accent-edge','strong','progress','tint','tint-edge','reward','badge']
+module.exports={content:["./index.html","./src/**/*.{ts,tsx}"],theme:{extend:{fontFamily:{sans:["Inter","system-ui","sans-serif"]},colors:Object.fromEntries(tokens.map(t=>['app-'+t,'var(--app-'+t+')']))}},plugins:[]}

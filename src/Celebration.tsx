@@ -30,9 +30,9 @@ export default function Celebration({identity,reward,info,goalDay}:{identity:str
  useEffect(()=>{if(!messages.length)return;const id=setTimeout(()=>setMessages([]),6500);return()=>clearTimeout(id)},[messages])
  if(!messages.length)return null
  return <div className="fixed inset-x-3 top-4 sm:left-auto sm:right-6 sm:max-w-sm z-40 pointer-events-none">
-  <div role="status" className="pointer-events-auto bg-[#13251f] text-white rounded-2xl shadow-xl p-4 flex gap-3 relative overflow-hidden">
-   <div className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">{Array.from({length:18},(_,i)=><span key={i} className="absolute w-2 h-3 rounded-sm animate-celebrate" style={{left:`${(i*37)%100}%`,background:['#c7f36a','#f7d46c','#74b894','#f1b6ab'][i%4],animationDelay:`${(i%5)*0.07}s`}}/>)}</div>
-   <Sparkles size={25} className="shrink-0 text-[#c7f36a]"/><div className="flex-1 min-w-0 relative"><p className="font-black text-lg">Snyggt jobbat!</p>{messages.slice(0,4).map(m=><p key={m} className="text-sm">{m}</p>)}{messages.length>4&&<p className="text-sm">+{messages.length-4} till</p>}</div><button type="button" className="shrink-0 self-start relative" onClick={()=>setMessages([])} aria-label="Stäng firande"><X size={20}/></button>
+  <div role="status" className="pointer-events-auto bg-app-dark text-white rounded-2xl shadow-xl p-4 flex gap-3 relative overflow-hidden">
+   <div className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">{Array.from({length:18},(_,i)=><span key={i} className="absolute w-2 h-3 rounded-sm animate-celebrate" style={{left:`${(i*37)%100}%`,background:['var(--app-accent)','var(--app-badge)','var(--app-progress)','var(--app-tint-edge)'][i%4],animationDelay:`${(i%5)*0.07}s`}}/>)}</div>
+   <Sparkles size={25} className="shrink-0 text-app-accent"/><div className="flex-1 min-w-0 relative"><p className="font-black text-lg">Snyggt jobbat!</p>{messages.slice(0,4).map(m=><p key={m} className="text-sm">{m}</p>)}{messages.length>4&&<p className="text-sm">+{messages.length-4} till</p>}</div><button type="button" className="shrink-0 self-start relative" onClick={()=>setMessages([])} aria-label="Stäng firande"><X size={20}/></button>
   </div>
  </div>
 }

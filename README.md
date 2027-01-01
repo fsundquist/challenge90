@@ -107,3 +107,7 @@ Kör först `supabase/migrations/20270101_xp_factions.sql` i Supabase SQL Editor
 - Inga påminnelser i denna version.
 
 Test: `npm test` (37 tester), `npm run build`, samt `node tests/factions-db.mjs` i isolerad PGlite enligt instruktionerna ovan. Produktionsdatabasen och deployen verifieras separat efter installation.
+
+## Version 1.4 – fraktionstema i hela appen
+
+Terran använder blått, Protoss guld och Zerg violett. Färgtemat är kopplat till samma fraktionsval som nivåerna och gäller bakgrund, header, navigation, paneler, knappar, kalender, statistik, feed, dialoger och firanden. Webbläsarens theme-color uppdateras också. Inloggningssidan och PWA-startikonen behåller originalutseendet. Fel, varningar, missade dagar och gilla-markeringar behåller sina särskilda statusfärger. Medlemmarnas avatarer på resultattavlan visar respektive fraktion. Ingen SQL-migration behövs efter v1.3; XP och träningsdata ändras inte.

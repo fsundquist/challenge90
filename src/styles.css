@@ -1,15 +1,54 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root{color:#172b23;background:#f5f5ee;font-family:Inter,system-ui,sans-serif;font-synthesis:none}
+/* The logged-out view retains the original palette; member views inherit their
+   chosen faction from the document root, including overlays and browser chrome. */
+:root {
+ --app-page:#f5f5ee; --app-surface:#fff; --app-soft:#f5f5f4; --app-track:#e7e5e4;
+ --app-ink:#172b23; --app-muted:#57534e; --app-faint:#78716c;
+ --app-border:#e7e5e4; --app-line:#f5f5f4; --app-control:#d6d3d1;
+ --app-dark:#13251f; --app-accent:#c7f36a; --app-accent-hover:#b9e957;
+ --app-accent-edge:#95c445; --app-strong:#37651b; --app-progress:#63852b;
+ --app-tint:#e6eddb; --app-tint-edge:#d6e0c8; --app-reward:#f0f7df;
+ --app-badge:#dbeeb5;
+ color:var(--app-ink); background:var(--app-page);
+ font-family:Inter,system-ui,sans-serif; font-synthesis:none;
+}
+:root[data-faction="terran"] {
+ --app-page:#eaf1f9; --app-surface:#f9fbff; --app-soft:#eef4fc; --app-track:#d7e4f3;
+ --app-ink:#142d4b; --app-muted:#435b76; --app-faint:#526a86;
+ --app-border:#c8d9ed; --app-line:#e0eaf7; --app-control:#a9bfd8;
+ --app-dark:#102b4c; --app-accent:#9ccaff; --app-accent-hover:#84baf8;
+ --app-accent-edge:#5687c5; --app-strong:#214f8e; --app-progress:#4779be;
+ --app-tint:#dceafd; --app-tint-edge:#b8d2f3; --app-reward:#e6f0ff;
+ --app-badge:#c7dfff;
+}
+:root[data-faction="protoss"] {
+ --app-page:#f8efd9; --app-surface:#fffdf5; --app-soft:#f8f2e3; --app-track:#e9dfc5;
+ --app-ink:#3b2b13; --app-muted:#685637; --app-faint:#756346;
+ --app-border:#e4d4ad; --app-line:#f0e5cd; --app-control:#c9b481;
+ --app-dark:#3e2d15; --app-accent:#ffdc81; --app-accent-hover:#f6cb65;
+ --app-accent-edge:#b78321; --app-strong:#76500a; --app-progress:#ac791a;
+ --app-tint:#f5e5bb; --app-tint-edge:#e0c47e; --app-reward:#fcf1d8;
+ --app-badge:#f5dc9a;
+}
+:root[data-faction="zerg"] {
+ --app-page:#f1eafa; --app-surface:#fdfaff; --app-soft:#f4edf9; --app-track:#e6d9f0;
+ --app-ink:#352043; --app-muted:#655271; --app-faint:#715d7e;
+ --app-border:#decee9; --app-line:#eee3f5; --app-control:#c3a9d5;
+ --app-dark:#331d47; --app-accent:#d9b3ff; --app-accent-hover:#cfa0f7;
+ --app-accent-edge:#a477ca; --app-strong:#67378f; --app-progress:#8758b5;
+ --app-tint:#eadbf9; --app-tint-edge:#d3b9eb; --app-reward:#f3e7fc;
+ --app-badge:#e3c9f8;
+}
 *{box-sizing:border-box}button,input,select,textarea{font:inherit}button{touch-action:manipulation}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #759e28;outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--app-strong);outline-offset:3px}
 @layer components{
- .panel{@apply rounded-3xl bg-white border border-stone-200 p-5 sm:p-6 shadow-sm}
- .field{@apply w-full rounded-xl px-4 py-3 bg-stone-50 border border-stone-300 text-base}
- .primary{@apply flex justify-center items-center gap-2 rounded-xl bg-[#c7f36a] text-[#13251f] font-bold py-3 px-5 hover:bg-[#b9e957] disabled:opacity-50 disabled:cursor-not-allowed}
- .secondary{@apply rounded-xl border border-stone-300 px-4 py-2.5 font-semibold hover:bg-stone-100}
- .muted{@apply text-sm text-stone-500}
+ .panel{@apply rounded-3xl bg-app-surface border border-app-border p-5 sm:p-6 shadow-sm}
+ .field{@apply w-full rounded-xl px-4 py-3 bg-app-soft border border-app-control text-base}
+ .primary{@apply flex justify-center items-center gap-2 rounded-xl bg-app-accent text-app-ink font-bold py-3 px-5 hover:bg-app-accent-hover disabled:opacity-50 disabled:cursor-not-allowed}
+ .secondary{@apply rounded-xl border border-app-control px-4 py-2.5 font-semibold hover:bg-app-soft}
+ .muted{@apply text-sm text-app-muted}
 }
 @keyframes celebrate-fall {
   0% { transform: translateY(-18px) rotate(0deg); opacity: 1; }
