@@ -78,3 +78,9 @@ Produktionsbygget (`npm run build`) och sju domäntester (`npm test`) passerade.
 För att upprepa mobiltestet i demoläge: installera Python-paketet `playwright` samt dess Chromium med `python -m playwright install chromium`. Kör `npm run build && npm run preview -- --port 4173` i en terminal och `python tests/browser_smoke.py` i en annan. Om du använder egen Chromium, ange miljövariabeln `CHROMIUM_PATH`.
 
 Supabase-integration, verklig e-postleverans och GitHub Pages-deployment behöver slutverifieras mot ditt faktiska projekt. Inga verkliga konton eller molnresurser skapades här.
+
+## Version 1.1 – XP, nivåer och achievements
+
+100 XP per godkänd dag, med sex nivåer (Rookie till Legend). XP och märken härleds från befintliga registreringar; inget lagras separat och ingen SQL-migration krävs. Äldre aktiviteter räknas automatiskt. Vid redigering eller borttagning räknas XP och märken om. Resultattavlan är fortsatt rankad efter godkända dagar, med nivå och XP som extra information. Aktivitetsbaserade märken visas endast för den inloggade användaren. Early bird har inte införts eftersom nuvarande registreringar saknar klockslag för själva träningen.
+
+Märken: Första steget, On fire (7 dagar i rad), Unstoppable (14 dagar i rad), Brons (30 dagar), Silver (60 dagar), Legend (90 dagar), Allrounder (5 aktivitetstyper) och Comeback (7 dagar i rad efter minst en missad dag som föregåtts av en godkänd dag). Streak-märken baseras på längsta historiska streak. Nivå och XP räknas bara från godkända dagar inom aktuell challenge.
