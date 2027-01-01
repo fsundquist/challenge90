@@ -3,7 +3,7 @@ import {LEVELS, type Rewards, type Achievement} from './rewards'
 
 const format=(n:number)=>n.toLocaleString('sv-SE')
 function LevelCard({reward}:{reward:Rewards}) {
-  const {level,next,xp,percent,remainingDays}=reward
+  const {level,next,xp,percent,remainingXp}=reward
   return <section className="rounded-3xl bg-[#e6eddb] border border-[#d6e0c8] p-5 sm:p-6 space-y-4">
     <div className="flex items-center gap-3">
       <div className="w-14 h-14 shrink-0 rounded-2xl bg-[#13251f] text-[#c7f36a] grid place-items-center"><Trophy size={28}/></div>
@@ -11,8 +11,8 @@ function LevelCard({reward}:{reward:Rewards}) {
       <div className="text-right shrink-0"><p className="text-2xl font-black tabular-nums">{format(xp)}</p><p className="text-xs font-semibold text-stone-600">XP</p></div>
     </div>
     <div role="progressbar" aria-label="Framsteg till nästa nivå" aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100} className="h-3 rounded-full bg-white overflow-hidden"><div className="h-full rounded-full bg-[#63852b] motion-safe:transition-all" style={{width:percent+'%'}}/></div>
-    <p className="text-sm font-medium">{next?<>{remainingDays} {remainingDays===1?'godkänd dag':'godkända dagar'} till <b>{next.title}</b> ({format(next.xp)} XP)</>:<><Sparkles size={16} className="inline mr-1"/> Högsta nivån uppnådd!</>}</p>
-    <p className="text-xs text-stone-600">100 XP per godkänd dag. Extra minuter ger inga extra XP.</p>
+    <p className="text-sm font-medium">{next?<>{format(remainingXp)} XP till <b>{next.title}</b> ({format(next.xp)} XP)</>:<><Sparkles size={16} className="inline mr-1"/> Högsta nivån uppnådd!</>}</p>
+    <p className="text-xs text-stone-600">100 XP per godkänd dag, plus begränsade bonusar.</p>
   </section>
 }
 function Badge({a}:{a:Achievement}) {
@@ -42,6 +42,13 @@ export function RewardsPage({reward}:{reward:Rewards}) {
   return <>
     <div><h1 className="text-3xl font-black tracking-tight">Din utveckling</h1><p className="muted mt-1">Varje godkänd dag räknas.</p></div>
     <LevelCard reward={reward}/>
+    <section className="panel space-y-3"><h2 className="text-xl font-bold">Dina XP</h2>{[
+     ['Godkända dagar',reward.base,'100 XP per dag'],
+     ['Dagens träningsledare',reward.bonuses.leader,'25 XP efter dagens slut, max 60 min räknas. Minst två godkända deltagare, delad bonus vid lika.'],
+     ['Streakbonus',reward.bonuses.streak,'50 XP per helt sjudagarsblock i en streak'],
+     ['Variation',reward.bonuses.variation,'20 XP per aktivitetstyp med sammanlagt minst 30 min'],
+     ['Intensitet',reward.bonuses.intensity,'5 XP per dag med minst 30 min på nivå 3–5; ingen extra bonus för högre intensitet']
+    ].map(([label,xp,desc])=><div key={label} className="border-t border-stone-100 pt-3 flex items-start gap-3"><div className="flex-1"><p className="font-bold">{label}</p><p className="muted text-xs">{desc}</p></div><b className="shrink-0 text-[#55713a]">+{format(Number(xp))} XP</b></div>)}</section>
     <section className="panel space-y-4">
       <div className="flex items-center justify-between gap-2"><h2 className="text-xl font-bold">Achievements</h2><span className="text-sm font-bold text-[#63852b] tabular-nums">{reward.unlocked}/{reward.achievements.length}</span></div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{reward.achievements.map(a=><Badge key={a.id} a={a}/>)}</div>
