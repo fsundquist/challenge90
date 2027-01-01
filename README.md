@@ -124,3 +124,29 @@ Kör `supabase/migrations/20270101_ui_theme.sql` först, efter v1.3-migreringen.
 Samtliga lägen omfattar navigering, kalender, aktivitetsskrivning, resultattavla, feed, veckostatistik, märken och dialoger. Inloggningssidan och PWA-startikonen behåller originalutseendet. Inga speltillgångar, musik eller externa visuella resurser används. Om migreringen saknas kan befintlig funktionalitet fortfarande användas i Modern; designvalet rapporterar att preferensen inte kunde läsas.
 
 Testa med `npm test`, `npm run build`, `python tests/browser_appearance.py` i demoläge och `node tests/factions-db.mjs` i isolerad PGlite. Kontrollera efter deployment med ett testkonto; byt gränssnitt, ladda om och öppna från en annan enhet.
+
+## Version 1.6 – träningsbalans och Boss Battles
+
+**Installation:** kör `supabase/migrations/20270101_balanced_rewards.sql` i Supabase SQL Editor först (förutsätter migreringarna v1.2–v1.5). Migreringen är additiv och idempotent: endast en ny datumkolumn på challenges och en gruppavgränsad, skrivskyddad RPC skapas; inga aktiviteter, användare, anteckningar, intensiteter, fraktioner, designval eller delningar ändras.
+
+### XP och bakåtkompatibilitet
+
+100 XP per godkänd dag, tidigare variation/streak/veckoutmaningar/lagbonus och nivåtrösklar behålls. Träningsledar- och direkt intensitetsbonus gäller bara aktivitetsdagar före ett gemensamt brytdatum (dagen efter att migreringen kördes, svensk tid). Tidigare intjänade poäng härleds som tidigare från registreringarna. Redigeringar och medlemskapsändringar kan därför ändra historisk XP som i v1.5. Den nya balansen och bossarna räknas retroaktivt från challengens start. Befintliga märken påverkas inte av de nya reglerna. Vid saknad RPC visas ett tydligt meddelande och XP-rankingen pausas tills den nya gruppstatistiken är tillgänglig.
+
+### Träningsbalans (max 200 XP per challengevecka)
+
+- Kondition +50 XP: 150 minuter i de pulshöjande aktivitetskategorierna Promenad, Rodd, Löpning, Cykling, Simning, Skidor, vid upplevd intensitet 3–5. Högst 60 minuter räknas per dag; ingen multiplikator för högre intensitet.
+- Styrka +50 XP: minst 15 min styrketräning på två olika dagar (intensitet är frivillig).
+- Variation +25 XP: minst 15 minuter totalt per aktivitetstyp för tre olika kategorier samma vecka.
+- Lugna dagar +25 XP: två dagar med minst dagsmålet i minuter, där alla registrerade pass har intensitet 1–2. Saknad intensitet eller ett pass på nivå 3–5 innebär att dagen inte kvalificerar för just detta mål, men påverkar inte grund-XP.
+- Samtliga fyra mål +50 XP. Veckorna är samma som tidigare, sju dagar från challenge-start; den sista veckan har sex dagar. Målen är spelregler för en varierad träning, inte en individuell behandlings- eller träningsrekommendation. Vila vid sjukdom eller återhämtningsbehov.
+
+Fem nya märken: Balanced Warrior (4 balanserade veckor), Iron Body (20 styrkedagar), Heart Upgrade (8 konditionsveckor), Recovery Master (8 veckor med två lugna dagar), Complete Athlete (10 balanserade veckor).
+
+### Boss Battles
+
+13 ursprungliga veckobossar i samma veckoblock. När minst två deltar är bossens HP 100 × avrundat uppåt 80 % av antalet möjliga deltagardagar. Varje godkänd dag ger 100 damage per deltagare, aldrig mer oavsett längd eller intensitet. Lägg till 50 gemensam damage när alla når målet på en avslutad dag. En besegrad boss ger +100 XP till **alla** medlemmar, en gång per vecka, även den som behövde vila. Bossens progress, XP och deltagarnas bidrag härleds från samma dagssummor som resultattavlan; inga passdetaljer eller anteckningar exponeras. Ändringar av aktiviteter eller gruppmedlemskap räknar om bossarnas status, inklusive tidigare veckor. Bossar har nya märken och firanden, ska inte uppfattas som ett krav att träna trots behov av vila.
+
+Den nya RPC:n returnerar endast totalsummor per gruppmedlem av privat aktivitetsbaserad bonus (tidigare variation, tidigare intensitet och balans), samt gemensamt brytdatum; inte enskilda kriterier, intensiteter, typer, datum eller anteckningar. Egna detaljer räknas i klienten av samma regler. Den gamla funktionen finns kvar för kompatibilitet med äldre klienter, men används inte av v1.6.
+
+**Verifiering:** 52 automatiserade tester, produktionsbuild, isolerat SQL-regressionstest (kör migreringen två gånger och kontrollerar aktiviteter/medlemskap, separata grupper, rollbehörigheter, exakta poäng, korrigering) samt mobiltest av bonusar, bossdamage, registrering/radering, feed och omladdning. Verifiera den riktiga deploymenten efter installation och ladda om appen på mobilen.

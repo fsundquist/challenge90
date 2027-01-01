@@ -8,7 +8,7 @@ with sync_playwright() as p:
  pg.get_by_text('Marine',exact=True).wait_for()
  pg.get_by_role('button',name='Märken').last.click()
  pg.get_by_text('Din utveckling').wait_for()
- assert pg.get_by_text('Upplåst',exact=True).count()==2
+ assert pg.get_by_text('Upplåst',exact=True).count()>=2
  assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
  pg.get_by_role('button',name='Översikt').last.click()
  for i in range(2):

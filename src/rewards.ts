@@ -1,4 +1,6 @@
 import {FACTIONS,type Faction} from './factions'
+import {balanceInfo} from './balance'
+import {bossInfo} from './boss'
 import {weekInfo} from './weekly'
 import {dates, kinds, stats, sumActivities, today, type Activity, type Challenge} from './domain'
 
@@ -16,23 +18,23 @@ export function levelProgress(done:number,bonus=0,faction:Faction='terran') {
 }
 
 type Daily=Record<string,number>
-export function sharedBonuses(c:Challenge,daily:Daily,groupDaily:Daily[],now=today()){
+export function sharedBonuses(c:Challenge,daily:Daily,groupDaily:Daily[],now=today(),legacyBefore?:string){
  let run=0,streak=0,leader=0
  for(const d of dates(c).filter(d=>d<=now)){
   const own=daily[d]||0
   if(own>=c.goal){run++;if(run%7===0)streak+=50}else run=0
   // Only award when the day is closed and at least two people reached the goal.
   const eligible=groupDaily.map(m=>m[d]||0).filter(m=>m>=c.goal)
-  if(d<now&&own>=c.goal&&eligible.length>=2&&Math.min(60,own)===Math.max(...eligible.map(m=>Math.min(60,m))))leader+=25
+  if(d<now&&(!legacyBefore||d<legacyBefore)&&own>=c.goal&&eligible.length>=2&&Math.min(60,own)===Math.max(...eligible.map(m=>Math.min(60,m))))leader+=25
  }
  return {streak,leader}
 }
-export function activityBonuses(c:Challenge,entries:Activity[],now=today()){
+export function activityBonuses(c:Challenge,entries:Activity[],now=today(),legacyBefore?:string){
  const ds=new Set(dates(c).filter(d=>d<=now)),typeMinutes=new Map<string,number>(),moderate:Daily={}
  for(const e of entries){
   if(!ds.has(e.activity_date)||e.minutes<=0)continue
   if(kinds.includes(e.kind as typeof kinds[number]))typeMinutes.set(e.kind,(typeMinutes.get(e.kind)||0)+e.minutes)
-  if(e.intensity!=null&&e.intensity>=3&&e.intensity<=5)moderate[e.activity_date]=(moderate[e.activity_date]||0)+e.minutes
+  if((!legacyBefore||e.activity_date<legacyBefore)&&e.intensity!=null&&e.intensity>=3&&e.intensity<=5)moderate[e.activity_date]=(moderate[e.activity_date]||0)+e.minutes
  }
  return {variation:[...typeMinutes.values()].filter(n=>n>=30).length*20,intensity:Object.values(moderate).filter(n=>n>=c.goal).length*5}
 }
@@ -40,7 +42,7 @@ export type Achievement = {
   id:string; icon:string; name:string; description:string;
   current:number; target:number; unlocked:boolean
 }
-export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='terran') {
+export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='terran',legacyBefore?:string) {
   const elapsed = dates(c).filter(d => d <= now)
   const validDates = new Set(elapsed)
   const valid = entries.filter(e => validDates.has(e.activity_date) && e.minutes > 0)
@@ -72,8 +74,18 @@ export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDa
     badge('comeback','🤝','Comeback','7 dagar i rad efter en missad dag',comebackBest,7),
   ]
   const w=weekInfo(c,daily,groupDaily,now)
-  const bonuses={...sharedBonuses(c,daily,groupDaily,now),...activityBonuses(c,valid,now),weekly:w.weekly,group:w.group}
+  const balance=legacyBefore?balanceInfo(c,valid,now):null
+  const boss=legacyBefore?bossInfo(c,groupDaily,now):null
+  if(balance)achievements.push(
+    badge('balanced4','🛡️','Balanced Warrior','4 balanserade träningsveckor',balance.balanced,4),
+    badge('strength20','💪','Iron Body','20 styrketräningsdagar (minst 15 min)',balance.strengthDays,20),
+    badge('cardio8','❤️','Heart Upgrade','Konditionsmålet uppnått i 8 veckor',balance.cardioWeeks,8),
+    badge('easy8','🧘','Recovery Master','8 veckor med två lugna aktivitetsdagar',balance.easyWeeks,8),
+    badge('balanced10','🏅','Complete Athlete','10 balanserade träningsveckor',balance.balanced,10)
+  )
+  if(boss)achievements.push(badge('boss1','⚔️','Raid Team','Gruppen besegrade sin första boss',boss.wins,1),badge('boss13','🌟','Boss Master','Gruppen besegrade alla veckobossar',boss.wins,boss.weeks.length))
+  const bonuses={...sharedBonuses(c,daily,groupDaily,now,legacyBefore),...activityBonuses(c,valid,now,legacyBefore),weekly:w.weekly,group:w.group,balance:balance?.xp||0,boss:boss?.xp||0}
   const bonus=Object.values(bonuses).reduce((a,b)=>a+b,0)
-  return {...levelProgress(s.done,bonus,faction),bonuses,base:s.done*XP_PER_DAY, achievements, unlocked:achievements.filter(a=>a.unlocked).length}
+  return {...levelProgress(s.done,bonus,faction),bonuses,base:s.done*XP_PER_DAY,legacyBefore,balance,boss, achievements, unlocked:achievements.filter(a=>a.unlocked).length}
 }
 export type Rewards = ReturnType<typeof getRewards>

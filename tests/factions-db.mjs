@@ -79,4 +79,29 @@ await role(A);assert.equal(await mode(),'rts');await db.exec('reset role')
 assert.deepEqual((await db.query('select * from public.activities order by id')).rows,preserved)
 assert.deepEqual((await db.query('select user_id,xp_faction from public.members order by user_id')).rows,factionsBefore)
 console.log('PASS: theme migration twice, defaults, private per-member preference, invalid and anonymous denied; activity/faction data unchanged')
+// v1.6: compare the SQL total to the TypeScript fixture's 200 XP balance week.
+await db.exec('reset role')
+await db.exec(`update public.challenges set start_date=(now() at time zone 'Europe/Stockholm')::date-6 where id='${G}'`)
+const beforeV16=(await db.query('select * from public.activities order by id')).rows
+const membersV16=(await db.query('select * from public.members order by user_id')).rows
+const rewardsMigration=await readFile(root+'/supabase/migrations/20270101_balanced_rewards.sql','utf8')
+await db.exec(rewardsMigration)
+const cutoff=(await db.query('select legacy_bonus_before::text as cut from public.challenges where id=$1',[G])).rows[0].cut
+await db.exec(rewardsMigration)
+assert.equal((await db.query('select legacy_bonus_before::text as cut from public.challenges where id=$1',[G])).rows[0].cut,cutoff)
+assert.deepEqual((await db.query('select * from public.activities order by id')).rows,beforeV16)
+assert.deepEqual((await db.query('select * from public.members order by user_id')).rows,membersV16)
+const fixture=[[0,'Rodd',60,3],[1,'Cykling',60,4],[2,'Promenad',30,3],[3,'Styrketräning',15,2],[3,'Promenad',15,1],[4,'Styrketräning',15,2],[4,'Promenad',15,2]]
+for(const [day,kind,minutes,intensity] of fixture)await db.query(`insert into public.activities(challenge_id,user_id,activity_date,kind,minutes,intensity) values($1,$2,(now() at time zone 'Europe/Stockholm')::date-6+$3::int,$4,$5,$6)`,[G,A,day,kind,minutes,intensity])
+const score=async()=>(await db.query('select public.get_group_training_rewards() as r')).rows[0].r
+await role(A);let v=await score();assert.deepEqual(v,{legacy_before:cutoff,bonuses:{[A]:295,[B]:20}})
+await role(B);assert.deepEqual(await score(),v);await assert.rejects(db.query('select * from public.challenges'),/permission denied/)
+await role(C);assert.deepEqual((await score()).bonuses,{[C]:20})
+await role(D);assert.equal(await score(),null)
+await role('', 'anon');await assert.rejects(score(),/permission denied/)
+await db.exec('reset role')
+await db.query("update public.challenges set legacy_bonus_before=start_date where id=$1",[G])
+await role(A);assert.equal((await score()).bonuses[A],280)
+await db.query("update public.activities set minutes=29 where user_id=$1 and kind='Promenad' and intensity=3",[A]);assert.equal((await score()).bonuses[A],180)
+console.log('PASS: v1.6 migration idempotent, existing registrations and membership preserved, correct aggregate balances, legacy cutoff, corrections, group isolation and role denial')
 await db.close()

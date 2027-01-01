@@ -174,3 +174,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  [data-appearance=rts] .app-nav,[data-appearance=retro] .app-nav{flex-wrap:wrap}
  [data-appearance=rts] .app-nav button,[data-appearance=retro] .app-nav button{flex:1;justify-content:center}
 }
+.boss-portrait{background-image:radial-gradient(ellipse at 10% 50%,var(--app-progress),transparent 65%);border:1px solid var(--app-border)}
+.boss-emblem{display:grid;place-items:center;flex-shrink:0;width:74px;height:74px;border-radius:28% 42% 28% 42%;border:2px solid var(--app-accent);background:var(--app-dark);box-shadow:0 0 0 5px #ffffff12,inset 0 0 18px #ffffff22}
+.boss-emblem span{font-size:38px;line-height:1}
+[data-appearance=retro] .boss-portrait,[data-appearance=retro] .boss-emblem{border-radius:2px;border-style:outset}
+[data-appearance=rts] .boss-portrait,[data-appearance=rts] .boss-emblem{border-radius:var(--rts-radius);box-shadow:var(--rts-shadow)}

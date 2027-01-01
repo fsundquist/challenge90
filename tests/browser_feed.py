@@ -31,7 +31,9 @@ with sync_playwright() as p:
  pg.get_by_role('button',name='XP',exact=True).click()
  pg.get_by_role('button',name='Märken').last.click()
  pg.get_by_text('Din utveckling').wait_for()
- pg.get_by_text('+5 XP',exact=True).wait_for()
+ pg.get_by_text('Tidigare intensitetsbonus',exact=True).wait_for()
+ assert pg.get_by_text('Tidigare intensitetsbonus',exact=True).locator('../..').get_by_text('+0 XP',exact=True).count()==1
+ pg.get_by_text('Träningsbalans',exact=True).wait_for()
  assert not errors,errors
- print('PASS: mobile feed, like/unlike, opt-in and opt-out, existing rewards unchanged')
+ print('PASS: mobile feed, like/unlike, opt-in and opt-out, no direct intensity XP')
  b.close()

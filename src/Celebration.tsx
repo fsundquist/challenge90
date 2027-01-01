@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Sparkles,X} from 'lucide-react'
 import type {Rewards} from './rewards'
 import type {WeekInfo} from './weekly'
-type Snapshot={level:number;badges:string[];weeks:number[];goalDay:string}
+type Snapshot={level:number;badges:string[];weeks:number[];goalDay:string;bosses?:number[];balanceWeeks?:number[]}
 export function newMilestones(previous:Snapshot,next:Snapshot,reward:Rewards,info:WeekInfo){
  const messages:string[]=[]
  if(next.level>previous.level)messages.push(`Ny nivå: ${reward.level.title}!`)
@@ -10,12 +10,14 @@ export function newMilestones(previous:Snapshot,next:Snapshot,reward:Rewards,inf
  if(badges.length)messages.push(...badges.map(a=>`Nytt märke: ${a.name}!`))
  const weeks=info.weeks.filter(w=>next.weeks.includes(w.number)&&!previous.weeks.includes(w.number))
  if(weeks.length)messages.push(...weeks.map(w=>`Veckoutmaning klar: ${w.mission.name}!`))
+ if(Array.isArray(previous.bosses)&&Array.isArray(next.bosses))for(const b of reward.boss?.weeks||[])if(next.bosses.includes(b.number)&&!previous.bosses.includes(b.number))messages.push(`Boss besegrad: ${b.name}!`)
+ if(Array.isArray(previous.balanceWeeks)&&Array.isArray(next.balanceWeeks))for(const w of reward.balance?.weeks||[])if(next.balanceWeeks.includes(w.number)&&!previous.balanceWeeks.includes(w.number))messages.push(`Träningsbalans klar: vecka ${w.number}!`)
  if(next.goalDay&&next.goalDay!==previous.goalDay)messages.push('Dagens mål uppnått!')
  return messages
 }
 export default function Celebration({identity,reward,info,goalDay}:{identity:string;reward:Rewards;info:WeekInfo;goalDay:string}){
  const [messages,setMessages]=useState<string[]>([]),prev=useRef<{key:string,value:Snapshot}|null>(null)
- const snapshot:Snapshot={level:reward.level.level,badges:reward.achievements.filter(a=>a.unlocked).map(a=>a.id),weeks:info.weeks.filter(w=>w.mission.complete).map(w=>w.number),goalDay}
+ const snapshot:Snapshot={level:reward.level.level,badges:reward.achievements.filter(a=>a.unlocked).map(a=>a.id),weeks:info.weeks.filter(w=>w.mission.complete).map(w=>w.number),goalDay,bosses:reward.boss?.weeks.filter(w=>w.won).map(w=>w.number),balanceWeeks:reward.balance?.weeks.filter(w=>w.complete).map(w=>w.number)}
  const signature=JSON.stringify(snapshot)
  useEffect(()=>{
   // Baseline on first visit. Only celebratory history, no activity details or account data, is kept.
