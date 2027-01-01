@@ -61,4 +61,22 @@ await role(C);assert.deepEqual((await db.query('select public.get_group_factions
 await role(D);assert.deepEqual((await db.query('select public.get_group_factions() as f')).rows[0].f,{});await assert.rejects(db.query("select public.set_xp_faction('zerg')"),/inte medlem/)
 await role('', 'anon');await assert.rejects(db.query('select public.get_group_factions()'),/permission denied/)
 console.log('PASS: previous v1.2 SQL checks, faction migration twice, existing activities unchanged, own selection, other groups excluded, nonmember/anon denied')
+await db.exec('reset role')
+const preserved=(await db.query('select * from public.activities order by id')).rows
+const factionsBefore=(await db.query('select user_id,xp_faction from public.members order by user_id')).rows
+const themeMigration=await readFile(root+'/supabase/migrations/20270101_ui_theme.sql','utf8')
+await db.exec(themeMigration);await db.exec(themeMigration)
+const mode=async()=>(await db.query('select public.get_ui_theme() as mode')).rows[0].mode
+const setMode=async(v)=>db.query('select public.set_ui_theme($1)',[v])
+await role(A);assert.equal(await mode(),'modern');await setMode('rts');assert.equal(await mode(),'rts')
+await assert.rejects(setMode('zerg'),/Ogiltigt designläge/);await assert.rejects(setMode(null),/Ogiltigt designläge/)
+await assert.rejects(db.query("update public.members set ui_theme='retro' where user_id=$1",[B]),/permission denied/)
+await role(B);assert.equal(await mode(),'modern');await setMode('retro');assert.equal(await mode(),'retro')
+await role(C);assert.equal(await mode(),'modern')
+await role(D);assert.equal(await mode(),null);await assert.rejects(setMode('rts'),/inte medlem/)
+await role('', 'anon');await assert.rejects(mode(),/permission denied/);await assert.rejects(setMode('rts'),/permission denied/)
+await role(A);assert.equal(await mode(),'rts');await db.exec('reset role')
+assert.deepEqual((await db.query('select * from public.activities order by id')).rows,preserved)
+assert.deepEqual((await db.query('select user_id,xp_faction from public.members order by user_id')).rows,factionsBefore)
+console.log('PASS: theme migration twice, defaults, private per-member preference, invalid and anonymous denied; activity/faction data unchanged')
 await db.close()

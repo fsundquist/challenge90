@@ -111,3 +111,16 @@ Test: `npm test` (37 tester), `npm run build`, samt `node tests/factions-db.mjs`
 ## Version 1.4 – fraktionstema i hela appen
 
 Terran använder blått, Protoss guld och Zerg violett. Färgtemat är kopplat till samma fraktionsval som nivåerna och gäller bakgrund, header, navigation, paneler, knappar, kalender, statistik, feed, dialoger och firanden. Webbläsarens theme-color uppdateras också. Inloggningssidan och PWA-startikonen behåller originalutseendet. Fel, varningar, missade dagar och gilla-markeringar behåller sina särskilda statusfärger. Medlemmarnas avatarer på resultattavlan visar respektive fraktion. Ingen SQL-migration behövs efter v1.3; XP och träningsdata ändras inte.
+
+## Version 1.5 – tre valbara gränssnitt
+
+Kör `supabase/migrations/20270101_ui_theme.sql` först, efter v1.3-migreringen. Den är additiv och kan köras igen. Befintliga medlemmar får Modern som standard; deras fraktion, XP, aktiviteter och andra inställningar bevaras. Designpreferensen läses och skrivs enbart för den autentiserade medlemmen via två avgränsade funktioner. Den sparas i kontot och hämtas på nästa inloggning eller omladdning på andra enheter. I demoläge används lokal lagring.
+
+Öppna kugghjulet i appens topp:
+- **Modern:** samma layout och fraktionsfärger som v1.4.
+- **Retro PC:** originell datorretro med kantiga fönster, fasade knappar, taskbar och skrivbordstextur.
+- **RTS:** mörka, originella kontrollcentraler med XP, streak och dagar som resurser. Terran har metallramar och cyan, Protoss gyllene asymmetriska paneler, Zerg rundade organiska former och lila/rosa nyanser. Fraktionen ändras fortfarande under Märken.
+
+Samtliga lägen omfattar navigering, kalender, aktivitetsskrivning, resultattavla, feed, veckostatistik, märken och dialoger. Inloggningssidan och PWA-startikonen behåller originalutseendet. Inga speltillgångar, musik eller externa visuella resurser används. Om migreringen saknas kan befintlig funktionalitet fortfarande användas i Modern; designvalet rapporterar att preferensen inte kunde läsas.
+
+Testa med `npm test`, `npm run build`, `python tests/browser_appearance.py` i demoläge och `node tests/factions-db.mjs` i isolerad PGlite. Kontrollera efter deployment med ett testkonto; byt gränssnitt, ladda om och öppna från en annan enhet.

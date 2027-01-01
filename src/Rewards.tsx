@@ -6,7 +6,7 @@ import {FACTIONS,factionStyle,type Faction} from './factions'
 const format=(n:number)=>n.toLocaleString('sv-SE')
 function LevelCard({reward}:{reward:Rewards}) {
   const {level,next,xp,percent,remainingXp,faction,levels}=reward
-  return <section className="rounded-3xl bg-app-tint border border-app-tint-edge p-5 sm:p-6 space-y-4">
+  return <section className="level-panel rounded-3xl bg-app-tint border border-app-tint-edge p-5 sm:p-6 space-y-4">
     <div className="flex items-center gap-3">
       <div className="w-14 h-14 shrink-0 rounded-2xl bg-app-dark text-app-accent grid place-items-center"><Trophy size={28}/></div>
       <div className="flex-1 min-w-0"><p className="text-sm font-bold text-app-strong">{FACTIONS[faction].name} · Nivå {level.level} av {levels.length}</p><h2 className="text-2xl font-black tracking-tight">{level.title}</h2></div>
@@ -44,7 +44,7 @@ export function RewardsPage({reward,onFactionChange,canChange}:{reward:Rewards;o
   return <>
     <div><h1 className="text-3xl font-black tracking-tight">Din utveckling</h1><p className="muted mt-1">Varje godkänd dag räknas.</p></div>
     <LevelCard reward={reward}/>
-    <section className="panel space-y-3"><h2 className="text-xl font-bold">Välj fraktion</h2><p className="muted">Samma XP, olika unit-namn. Du kan byta när du vill.</p><div className="grid grid-cols-3 gap-2" role="group" aria-label="Välj fraktion">{(Object.keys(FACTIONS) as Faction[]).map(f=><button key={f} type="button" aria-pressed={reward.faction===f} disabled={!canChange} onClick={()=>onFactionChange(f)} className={`rounded-xl border p-3 text-center min-w-0 ${reward.faction===f?factionStyle[f].selected:'bg-app-surface border-app-border'}`}><div className={`mx-auto rounded-full w-9 h-9 grid place-items-center font-black ${factionStyle[f].tile} ${factionStyle[f].ink}`}>{FACTIONS[f].name[0]}</div><p className="text-sm font-bold mt-2">{FACTIONS[f].name}</p><p className="text-[11px] text-app-muted break-words">{FACTIONS[f].units[reward.level.level-1]}</p></button>)}</div>{!canChange&&<p className="muted">Fraktionsvalet är tillfälligt otillgängligt.</p>}</section>
+    <section className="panel space-y-3"><h2 className="text-xl font-bold">Välj fraktion</h2><p className="muted">Samma XP, olika unit-namn. Du kan byta när du vill.</p><div className="grid grid-cols-3 gap-2" role="group" aria-label="Välj fraktion">{(Object.keys(FACTIONS) as Faction[]).map(f=><button key={f} type="button" aria-pressed={reward.faction===f} disabled={!canChange} onClick={()=>onFactionChange(f)} className={`faction-option rounded-xl border p-3 text-center min-w-0 ${reward.faction===f?factionStyle[f].selected:'bg-app-surface border-app-border'}`}><div className={`mx-auto rounded-full w-9 h-9 grid place-items-center font-black ${factionStyle[f].tile} ${factionStyle[f].ink}`}>{FACTIONS[f].name[0]}</div><p className="text-sm font-bold mt-2">{FACTIONS[f].name}</p><p className="text-[11px] text-app-muted break-words">{FACTIONS[f].units[reward.level.level-1]}</p></button>)}</div>{!canChange&&<p className="muted">Fraktionsvalet är tillfälligt otillgängligt.</p>}</section>
     <section className="panel space-y-3"><h2 className="text-xl font-bold">Dina XP</h2>{[
      ['Godkända dagar',reward.base,'100 XP per dag'],
      ['Dagens träningsledare',reward.bonuses.leader,'25 XP efter dagens slut, max 60 min räknas. Minst två godkända deltagare, delad bonus vid lika.'],
