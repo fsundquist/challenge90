@@ -18,7 +18,15 @@ describe('weekly missions',()=>{
  it('uses first week before start and no unearned progress',()=>{const w=weekInfo(c,series(5),[],'2026-12-31');expect(w.selected).toBe(0);expect(w.weekly).toBe(0);expect(w.current.elapsed).toBe(0)})
 })
 describe('unit ranks and celebrations',()=>{
- it('all factions use identical thresholds and standard six labels',()=>{for(const f of ['terran','protoss','zerg'] as const){expect(FACTIONS[f].units).toHaveLength(6);expect(levelProgress(10,0,f).level.title).toBe(FACTIONS[f].units[1]);expect(levelProgress(90,0,f).level.title).toBe(FACTIONS[f].units[5]);expect(levelProgress(90,0,f).xp).toBe(9000)}})
- it('validates faction data and defaults to Terran',()=>{expect(factionOf('zerg')).toBe('zerg');expect(factionOf('constructor')).toBe('terran');expect(factionOf(null)).toBe('terran')})
+ it('all factions use identical thresholds and six original labels',()=>{for(const f of ['iron_frontier','lumen_concord','sporeweave'] as const){expect(FACTIONS[f].units).toHaveLength(6);expect(levelProgress(10,0,f).level.title).toBe(FACTIONS[f].units[1]);expect(levelProgress(90,0,f).level.title).toBe(FACTIONS[f].units[5]);expect(levelProgress(90,0,f).xp).toBe(9000)}})
+ it('exposes three new names and 18 distinct unit titles without changing persistent keys',()=>{
+  expect(Object.keys(FACTIONS)).toEqual(['iron_frontier','lumen_concord','sporeweave'])
+  expect(Object.values(FACTIONS).map(f=>f.name)).toEqual(['Iron Frontier','Lumen Concord','Sporeweave'])
+  expect(new Set(Object.values(FACTIONS).flatMap(f=>[...f.units])).size).toBe(18)
+  expect(levelProgress(10,0,'iron_frontier').level.title).toBe('Patrol Scout')
+  expect(levelProgress(10,0,'lumen_concord').level.title).toBe('Prism Scout')
+  expect(levelProgress(10,0,'sporeweave').level.title).toBe('Rootstalker')
+ })
+ it('validates faction data and defaults to the saved Iron Frontier key',()=>{expect(factionOf('sporeweave')).toBe('sporeweave');expect(factionOf('constructor')).toBe('iron_frontier');expect(factionOf(null)).toBe('iron_frontier')})
  it('celebrates a newly reached milestone, not an unchanged one',()=>{const r=getRewards(c,[{id:'one',activity_date:'2027-01-01',kind:'Rodd',minutes:30,note:''}],'2027-01-01');const w=weekInfo(c,series(1),[],'2027-01-01');const old={level:1,badges:[],weeks:[],goalDay:''},next={level:1,badges:['first'],weeks:[],goalDay:'2027-01-01'};expect(newMilestones(old,next,r,w)).toEqual(['Nytt märke: Första steget!','Dagens mål uppnått!']);expect(newMilestones(next,next,r,w)).toEqual([])})
 })

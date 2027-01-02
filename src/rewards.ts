@@ -6,9 +6,9 @@ import {dates, kinds, stats, sumActivityDays, today, dayDone, dailyMinutes, type
 
 export const XP_PER_DAY = 100
 export const XP_THRESHOLDS = [0,1000,2000,3000,6000,9000] as const
-export const factionLevels=(faction:Faction)=>XP_THRESHOLDS.map((xp,i)=>({level:i+1,title:FACTIONS[faction].units[i],xp}))
+export const factionLevels=(faction:Faction):{level:number;title:string;xp:number}[]=>XP_THRESHOLDS.map((xp,i)=>({level:i+1,title:FACTIONS[faction].units[i],xp}))
 
-export function levelProgress(done:number,bonus=0,faction:Faction='terran') {
+export function levelProgress(done:number,bonus=0,faction:Faction='iron_frontier') {
   const xp = Math.max(0, done) * XP_PER_DAY + Math.max(0,bonus)
   const levels=factionLevels(faction)
   const level = [...levels].reverse().find(l => xp >= l.xp) || levels[0]
@@ -41,7 +41,7 @@ export type Achievement = {
   id:string; icon:string; name:string; description:string;
   current:number; target:number; unlocked:boolean
 }
-export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='terran',legacyBefore?:string) {
+export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='iron_frontier',legacyBefore?:string) {
   const elapsed = dates(c).filter(d => d <= now)
   const validDates = new Set(elapsed)
   const valid = entries.filter(e => validDates.has(e.activity_date) && e.minutes > 0)

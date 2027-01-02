@@ -1,14 +1,14 @@
 export type Activity = {id:string; activity_date:string; kind:string; minutes:number; note:string; intensity?:number|null; distance_m?:number|null}
 export type Member = {id:string; name:string; daily:Record<string,number>; distance_days?:string[]}
 export type Challenge = {id:string; name:string; start_date:string; duration:number; goal:number}
-export const kinds=['Promenad','Rodd','Löpning','Cykling','Styrketräning','Simning','Skidor','Övrigt'] as const
+export const kinds=['Promenad','Rodd','Löpning','Cykling','Styrketräning','Simning','Skidor','Yoga','Pilates','Dans','Rörlighet','Övrigt'] as const
 export const today = (now=new Date()) => new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)
 export function addDays(date:string,n:number){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 export const dates = (c:Challenge)=>Array.from({length:c.duration},(_,i)=>addDays(c.start_date,i))
 export const RUN_GOAL_METERS=5000
 export const MAX_DISTANCE_METERS=300000
 export const MAX_RUN_METERS=MAX_DISTANCE_METERS
-export const distanceKinds=kinds.filter(k=>k!=='Styrketräning')
+export const distanceKinds=['Promenad','Rodd','Löpning','Cykling','Simning','Skidor','Övrigt'] as const
 export const supportsDistance=(kind:string)=>distanceKinds.some(k=>k===kind)
 export const distanceUnit=(kind:string):'m'|'km'=>kind==='Rodd'||kind==='Simning'?'m':'km'
 export type DayValue=number|{minutes:number;runMeters?:number;distanceGoal?:boolean}

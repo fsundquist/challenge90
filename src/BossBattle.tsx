@@ -1,9 +1,10 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {Shield,ChevronLeft,ChevronRight,Swords,Trophy,Users} from 'lucide-react'
+import {Shield,ChevronLeft,ChevronRight,Swords,Trophy,Users,Leaf,Heart} from 'lucide-react'
 import {BOSS_DAY_DAMAGE,BOSS_TEAM_DAMAGE,BOSS_WIN_XP,type BossInfo} from './boss'
 import {dayLabel} from './domain'
 import bossAtlas from './assets/boss-atlas.webp'
 import {BossMotion} from './BossMotion'
+import {calmWorld,type Appearance} from './appearance'
 type Names={id:string;name:string}[]
 function BossCard({info,week,onOpen}:{info:BossInfo;week:BossInfo['current'];onOpen?:()=>void}){
  const remainingPercent=week.hp?Math.max(0,Math.min(100,week.remaining/week.hp*100)):0
@@ -51,17 +52,27 @@ function BossCard({info,week,onOpen}:{info:BossInfo;week:BossInfo['current'];onO
   {onOpen&&<button className="secondary w-full" onClick={onOpen}>Boss Battles</button>}
  </section>
 }
-export function BossSummary({info,onOpen}:{info:BossInfo;onOpen:()=>void}){return <BossCard info={info} week={info.current} onOpen={onOpen}/>}
-export function BossPage({info,members,onBack}:{info:BossInfo;members:Names;onBack:()=>void}){
+function CalmGoal({info,week,mode,onOpen}:{info:BossInfo;week:BossInfo['current'];mode:Appearance;onOpen?:()=>void}){
+ const achieved=week.hp?Math.min(100,Math.round(week.damage/week.hp*100)):0
+ const Icon=mode==='garden'?Leaf:Heart
+ return <section className="panel space-y-4" aria-label="Gemensamt veckomål">
+  <div className="flex items-center gap-3"><div className="rounded-2xl bg-app-tint p-3 text-app-strong"><Icon size={28}/></div><div><h2 className="font-bold text-xl">{mode==='garden'?'Gruppens odling':'Gemensamt veckomål'}</h2><p className="muted">Vecka {week.number} · {dayLabel(week.start)} – {dayLabel(week.end)}</p></div></div>
+  {info.enabled?<><div className="flex justify-between gap-2 text-sm font-bold"><span>{week.won?'Målet uppnått!':'Tillsammans mot målet'}</span><span>{achieved} %</span></div><div role="progressbar" aria-label="Gemensamt veckomål" aria-valuenow={achieved} aria-valuemax={100} aria-valuemin={0} className="h-4 bg-app-track rounded-full overflow-hidden"><div className="bg-app-progress h-full rounded-full" style={{width:achieved+'%'}}/></div><p className="muted">{Math.min(week.damage,week.hp).toLocaleString('sv-SE')} / {week.hp.toLocaleString('sv-SE')} poäng · {BOSS_WIN_XP} XP till alla när målet är uppnått.</p></>:<p className="muted">Målet aktiveras när minst två personer deltar.</p>}
+  {onOpen&&<button className="secondary w-full" onClick={onOpen}>Gemensamt veckomål</button>}
+ </section>
+}
+export function BossSummary({info,onOpen,mode='modern'}:{info:BossInfo;onOpen:()=>void;mode?:Appearance}){return calmWorld(mode)?<CalmGoal info={info} week={info.current} mode={mode} onOpen={onOpen}/>:<BossCard info={info} week={info.current} onOpen={onOpen}/>}
+export function BossPage({info,members,onBack,mode='modern'}:{info:BossInfo;members:Names;onBack:()=>void;mode?:Appearance}){
  useLayoutEffect(()=>{window.scrollTo(0,0)},[])
  const [index,setIndex]=useState(info.selected)
  const last=info.selected,w=info.weeks[Math.min(index,last)]||info.current
+ const calm=calmWorld(mode),unit=calm?'poäng':'damage'
  return <div className="space-y-5">
   <button className="secondary inline-flex items-center gap-2" onClick={onBack}><ChevronLeft size={17}/> Översikt</button>
-  <div><h1 className="text-3xl font-black">Boss Battles</h1><p className="muted">Samarbeta – varje dagsmål räknas, inte hur hårt du tränat.</p></div>
-  <div className="flex justify-between items-center gap-2"><button className="secondary !p-2" aria-label="Föregående boss" disabled={w.number<=1} onClick={()=>setIndex(i=>i-1)}><ChevronLeft/></button><p className="font-bold">Vecka {w.number}</p><button className="secondary !p-2" aria-label="Nästa boss" disabled={w.number-1>=last} onClick={()=>setIndex(i=>i+1)}><ChevronRight/></button></div>
-  <BossCard info={info} week={w}/>
-  {info.enabled&&<section className="panel space-y-3"><h2 className="font-bold flex items-center gap-2"><Users size={20} className="text-app-strong"/> Gruppens bidrag</h2>{members.map((m,i)=><div key={m.id} className="flex items-center justify-between gap-2 border-t border-app-line pt-3"><span className="min-w-0 break-words">{m.name}</span><b className="shrink-0 tabular-nums">{w.contributions[i]?.toLocaleString('sv-SE')} damage</b></div>)}<div className="border-t border-app-line pt-3 flex justify-between gap-2"><p className="flex items-center gap-2"><Swords size={16}/> Gemensam attackbonus</p><b>{w.teamDamage} damage</b></div></section>}
-  <section className="panel space-y-2"><h2 className="font-bold flex items-center gap-2"><Shield size={20} className="text-app-strong"/> Så fungerar striden</h2><p className="text-sm">{BOSS_DAY_DAMAGE} damage per godkänt dagsmål, max en attack per person och dag. {BOSS_TEAM_DAMAGE} extra gemensam damage när alla uppnått dagsmålet en avslutad dag.</p><p className="text-sm">Bossens HP motsvarar cirka 80 % av gruppens möjliga dagsmål. Ni behöver inte alla träna varje dag. Vila när det behövs; inga personliga bestraffningar. Allas XP räknas om vid ändrade registreringar eller medlemskap.</p><p className="muted">Besegrade bossar: {info.wins}/{info.weeks.length} · {info.xp} XP</p></section>
+  <div><h1 className="text-3xl font-black">{calm?'Gemensamma veckomål':'Boss Battles'}</h1><p className="muted">Samarbeta – varje dagsmål räknas, inte hur hårt du tränat.</p></div>
+  <div className="flex justify-between items-center gap-2"><button className="secondary !p-2" aria-label={calm?'Föregående vecka':'Föregående boss'} disabled={w.number<=1} onClick={()=>setIndex(i=>i-1)}><ChevronLeft/></button><p className="font-bold">Vecka {w.number}</p><button className="secondary !p-2" aria-label={calm?'Nästa vecka':'Nästa boss'} disabled={w.number-1>=last} onClick={()=>setIndex(i=>i+1)}><ChevronRight/></button></div>
+  {calm?<CalmGoal info={info} week={w} mode={mode}/>:<BossCard info={info} week={w}/>}
+  {info.enabled&&<section className="panel space-y-3"><h2 className="font-bold flex items-center gap-2"><Users size={20} className="text-app-strong"/> Gruppens bidrag</h2>{members.map((m,i)=><div key={m.id} className="flex items-center justify-between gap-2 border-t border-app-line pt-3"><span className="min-w-0 break-words">{m.name}</span><b className="shrink-0 tabular-nums">{w.contributions[i]?.toLocaleString('sv-SE')} {unit}</b></div>)}<div className="border-t border-app-line pt-3 flex justify-between gap-2"><p className="flex items-center gap-2">{calm?<Heart size={16}/>:<Swords size={16}/>} {calm?'Gemensam bonus':'Gemensam attackbonus'}</p><b>{w.teamDamage} {unit}</b></div></section>}
+  <section className="panel space-y-2"><h2 className="font-bold flex items-center gap-2"><Shield size={20} className="text-app-strong"/> {calm?'Så fungerar målet':'Så fungerar striden'}</h2><p className="text-sm">{BOSS_DAY_DAMAGE} {unit} per godkänt dagsmål, max ett bidrag per person och dag. {BOSS_TEAM_DAMAGE} extra gemensamma {unit} när alla uppnått dagsmålet en avslutad dag.</p><p className="text-sm">{calm?'Veckomålet':'Bossens HP'} motsvarar cirka 80 % av gruppens möjliga dagsmål. Ni behöver inte alla träna varje dag. Vila när det behövs; inga personliga bestraffningar. Allas XP räknas om vid ändrade registreringar eller medlemskap.</p><p className="muted">{calm?'Uppnådda veckomål':'Besegrade bossar'}: {info.wins}/{info.weeks.length} · {info.xp} XP</p></section>
  </div>
 }

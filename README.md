@@ -100,7 +100,7 @@ Märken: Första steget, On fire (7 dagar i rad), Unstoppable (14 dagar i rad), 
 
 Kör först `supabase/migrations/20270101_xp_factions.sql` i Supabase SQL Editor (förutsätter v1.2). Migreringen är additiv och kan köras igen. Befintliga användare, registreringar och deras tidigare XP-regler bevaras. Publicera sedan frontend.
 
-- Under Märken väljer varje medlem Terran, Protoss eller Zerg. Valet sparas i medlemskapet; Terran är standard. Alla fraktioner använder samma sex XP-trösklar. Enhetsnamnen är nivåetiketter, utan spelgrafik. Fraktionsbyten påverkar inte XP.
+- Under Märken väljer varje medlem en av tre fraktioner. Från v1.13 reviderad visas de som Iron Frontier, Lumen Concord och Sporeweave; Iron Frontier är standard. Valet sparas i medlemskapet. Alla fraktioner använder samma sex XP-trösklar. Enhetsnamnen är nivåetiketter, utan spelgrafik. Fraktionsbyten påverkar inte XP.
 - Veckorna räknas från challengens start, sju dagar i taget; sista veckan kan vara kortare. Fem roterande veckoutmaningar ger 40 XP per avklarad vecka. Tidigare veckor räknas automatiskt.
 - Lagmål: minst 80 % godkända deltagardagar per vecka. När hela gruppen når dagsmålet får varje medlem 10 XP efter dagens slut (minst två medlemmar). Bonusar härleds från aktuella registreringar och medlemskap; korrigeringar och nya medlemmar kan ändra tidigare bonusar.
 - Veckostatistik, historik, personliga rekord och lokala firanden vid mål, märken, nivåer och veckoutmaningar. Historik firas inte automatiskt vid första besöket. Rekord i träningsminuter ger inte extra XP. Animationerna respekterar reducerad rörelse.
@@ -110,7 +110,7 @@ Test: `npm test` (37 tester), `npm run build`, samt `node tests/factions-db.mjs`
 
 ## Version 1.4 – fraktionstema i hela appen
 
-Terran använder blått, Protoss guld och Zerg violett. Färgtemat är kopplat till samma fraktionsval som nivåerna och gäller bakgrund, header, navigation, paneler, knappar, kalender, statistik, feed, dialoger och firanden. Webbläsarens theme-color uppdateras också. Inloggningssidan och PWA-startikonen behåller originalutseendet. Fel, varningar, missade dagar och gilla-markeringar behåller sina särskilda statusfärger. Medlemmarnas avatarer på resultattavlan visar respektive fraktion. Ingen SQL-migration behövs efter v1.3; XP och träningsdata ändras inte.
+De tre fraktionerna använder blått (Iron Frontier), guld (Lumen Concord) respektive violett (Sporeweave; fraktionsnamn från v1.13 reviderad). Färgtemat är kopplat till samma fraktionsval som nivåerna och gäller bakgrund, header, navigation, paneler, knappar, kalender, statistik, feed, dialoger och firanden. Webbläsarens theme-color uppdateras också. Inloggningssidan och PWA-startikonen behåller originalutseendet. Fel, varningar, missade dagar och gilla-markeringar behåller sina särskilda statusfärger. Medlemmarnas avatarer på resultattavlan visar respektive fraktion. Ingen SQL-migration behövs efter v1.3; XP och träningsdata ändras inte.
 
 ## Version 1.5 – tre valbara gränssnitt
 
@@ -119,7 +119,7 @@ Kör `supabase/migrations/20270101_ui_theme.sql` först, efter v1.3-migreringen.
 Öppna kugghjulet i appens topp:
 - **Modern:** samma layout och fraktionsfärger som v1.4.
 - **Retro PC:** originell datorretro med kantiga fönster, fasade knappar, taskbar och skrivbordstextur.
-- **RTS:** mörka, originella kontrollcentraler med XP, streak och dagar som resurser. Terran har metallramar och cyan, Protoss gyllene asymmetriska paneler, Zerg rundade organiska former och lila/rosa nyanser. Fraktionen ändras fortfarande under Märken.
+- **RTS:** mörka, originella kontrollcentraler med XP, streak och dagar som resurser. Iron Frontier har metallramar och cyan, Lumen Concord gyllene asymmetriska paneler och Sporeweave rundade organiska former och lila/rosa nyanser. Fraktionen ändras fortfarande under Märken.
 
 Samtliga lägen omfattar navigering, kalender, aktivitetsskrivning, resultattavla, feed, veckostatistik, märken och dialoger. Inloggningssidan och PWA-startikonen behåller originalutseendet. Inga speltillgångar, musik eller externa visuella resurser används. Om migreringen saknas kan befintlig funktionalitet fortfarande användas i Modern; designvalet rapporterar att preferensen inte kunde läsas.
 
@@ -213,3 +213,23 @@ Verifiering: `npm test`, `node tests/poll-db.mjs`, `npm run build`, `python test
 Förutsätter v1.11. Kör `supabase/migrations/20270102_v112_activity_distance.sql` före publicering. Promenad, löpning, cykling, skidor och övrigt (t.ex. vandring) får valfri distans i kilometer; rodd och simning i hela meter. Distans lagras fortfarande i hela meter (1–300 000 m), visas i egen historik och kan ändras/raderas. Styrketräning saknar distansfält. Byte mellan enheter konverterar giltigt värde och byte till styrketräning rensar distansen. Vid tomt fält lagras null. Exakt distans förblir privat, även i aktivitetsfeed.
 
 Dagsmålet är oförändrat: 30 min fysisk aktivitet eller sammanlagt 5 km **löpning**. Andra distanser ger ingen extra XP eller godkänd dag. Migreringen ersätter endast befintlig distansconstraint och förändrar inga befintliga aktivitetsrader, konton eller röster. Verifiering: `npm test`, `node tests/distance-db.mjs`, `npm run build` samt `python tests/browser_all_distances.py` mot demoläge i produktionspreview.
+
+## Version 1.13 – välj din spelvärld
+
+Förutsätter v1.12. Kör `supabase/migrations/20270102_v113_worlds.sql` före publicering. Inställningar → Utseende: välj Sci-fi/RTS (befintliga fraktioner), Garden (trädgårdsutveckling), Fantasy (upptäcktsresa) eller Nordic (avskalad design). Modern och Retro PC finns kvar. Garden och Fantasy har sex visuella etapper baserade på godkända dagar, inte mängd eller intensitet. Garden/Nordic visar samma veckobossdata som gemensamma veckomål utan strider eller HP; befintliga belöningar och alla nivågränser är identiska mellan världar. Nivånamn, märken och gränssnitt kan skilja sig kosmetiskt. Spelvärld sparas privat i befintligt ui_theme-fält; fraktionsval bevaras även vid byte. Inga nya valutaflöden, kartmotorer, loot-system eller basbyggnadssimuleringar införs.
+
+Yoga, Pilates, Dans och Rörlighet går att registrera, redigera och dela enligt befintliga delningsinställningar. Alla räknas mot dagsmål och variation på samma sätt som äldre kategorier; dans på rapporterad intensitet 3–5 räknas även som kondition enligt oförändrat dagligt tak. Yoga, Pilates och Rörlighet räknas inte automatiskt som styrketräning eller kondition. Inget distansfält för dessa fyra aktiviteter. Målet är fortfarande 30 min aktivitet eller sammanlagt 5 km löpning. Ingen befintlig aktivitetsrad, kontoinställning, omröstning, träningsregel eller bonus för gamla aktivitetstyper ändras. Klient/server för nya typer är synkroniserade; ladda om äldre installerade klienter efter publicering.
+
+Tester: `npm test`, `node tests/worlds-db.mjs`, `npm run build`, `python tests/browser_worlds.py` mot demoläge i produktionspreview.
+
+### v1.13 reviderad – originalnamn i Sci-fi
+
+De tre science fiction-fraktionerna har egna visningsnamn och sex originalskrivna enhetsnivåer vardera. Iron Frontier (blått), Lumen Concord (guld) och Sporeweave (violett) behåller de befintliga färgprofilerna och samma nivåtrösklar. Namnen används i inställningar, nivåkort, märken, resultattavla och firanden. Interna fraktionsnycklar i databas, API och lokal lagring behålls av kompatibilitetsskäl, så redan sparade val fungerar och inga poäng eller nivåer återställs. Den ordinarie v1.13-migreringen är oförändrad. Om ursprunglig v1.13 redan installerats kan en separat namnfix appliceras utan ny SQL-migration.
+
+## Version 1.14 – originalnycklar för fraktioner
+
+Kör `supabase/migrations/20270102_v114_faction_keys.sql` före publicering. Förutsätter v1.13 reviderad. Fraktionsnycklar i klient, CSS, ny API-version och medlemskap är nu `iron_frontier`, `lumen_concord` och `sporeweave`. Transaktionen byter bara fraktionsnyckeln, inklusive standardvärde och check constraint. Alla tidigare medlemskap, fraktionsval, färger, XP, nivåer, historik, designval och omröstningar bevaras. Nyregistrerade medlemmar får Iron Frontier som standard.
+
+Äldre redan installerade PWA-klienter använder oförändrade äldre RPC-namn, som via en låst uppslagstabell i `challenge90_admin` översätter sina tidigare nycklar vid läsning och skrivning. Nya klienter använder bara `get_group_faction_keys` och `set_faction_key`; ingen direkt klientåtkomst till uppslagstabell eller andra medlemmars inställningar. Det gör att SQL kan köras före GitHub Pages-deployment utan att nollställa fraktioner för gamla klienter. De äldre värdena förekommer bara i migrationshistoriken, testfixtures och kompatibilitetsuppgifterna, inte i den nya frontendkoden eller den nya API-ytan. Avveckla de gamla RPC-funktionerna och uppslagstabellen först efter att gamla installerade klienter säkert inte längre används. Ändra inte gamla, redan körda migrationsfiler.
+
+I demoläget kan en gammal lagrad fraktionsnyckel falla tillbaka till Iron Frontier; registrerade demopass bevaras. Riktiga kontons val migreras i Supabase. Ladda om installerade PWA:er efter publicering. Testa med `npm test`, `node tests/faction-keys-db.mjs`, `npm run build` och mobiltesterna; `supabase/security-check.sql` har utökats med en skrivskyddad kontroll av de nya nycklarna.

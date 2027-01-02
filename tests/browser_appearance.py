@@ -20,10 +20,10 @@ with sync_playwright() as p:
     nav('Märken')
     xp=page.locator('section').first.get_by_text('XP',exact=True).evaluate('(el) => el.previousElementSibling.textContent')
     checks=[]
-    for mode,label,faction in [('modern','Modern','terran'),('retro','Retro PC','terran'),('rts','RTS','terran'),('rts','RTS','protoss'),('rts','RTS','zerg')]:
+    for mode,label,faction in [('modern','Modern','iron_frontier'),('retro','Retro PC','iron_frontier'),('rts','RTS','iron_frontier'),('rts','RTS','lumen_concord'),('rts','RTS','sporeweave')]:
         choose(mode,label)
         nav('Märken')
-        page.get_by_role('button',name=faction.capitalize(),exact=False).click()
+        page.get_by_role('button',name={'iron_frontier':'Iron Frontier','lumen_concord':'Lumen Concord','sporeweave':'Sporeweave'}[faction],exact=False).click()
         verify(mode,faction)
         assert page.locator('section').first.get_by_text('XP',exact=True).evaluate('(el) => el.previousElementSibling.textContent')==xp
         nav('Översikt');verify(mode,faction)

@@ -2,9 +2,9 @@ import os
 from playwright.sync_api import sync_playwright
 
 PALETTES = {
-    'terran': ('#eaf1f9', '#102b4c', '#9ccaff'),
-    'protoss': ('#f8efd9', '#3e2d15', '#ffdc81'),
-    'zerg': ('#f1eafa', '#331d47', '#d9b3ff'),
+    'iron_frontier': ('#eaf1f9', '#102b4c', '#9ccaff'),
+    'lumen_concord': ('#f8efd9', '#3e2d15', '#ffdc81'),
+    'sporeweave': ('#f1eafa', '#331d47', '#d9b3ff'),
 }
 
 def rgb(hex_color):
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     xp = page.locator('section').first.get_by_text('XP',exact=True).evaluate('(el) => el.previousElementSibling.textContent')
     for faction in PALETTES:
         nav('Märken')
-        page.get_by_role('button',name=faction.capitalize(),exact=False).click()
+        page.get_by_role('button',name={'iron_frontier':'Iron Frontier','lumen_concord':'Lumen Concord','sporeweave':'Sporeweave'}[faction],exact=False).click()
         theme_check(faction)
         assert page.locator('section').first.get_by_text('XP',exact=True).evaluate('(el) => el.previousElementSibling.textContent') == xp
         nav('Översikt')

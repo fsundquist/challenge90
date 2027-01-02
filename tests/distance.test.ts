@@ -32,7 +32,7 @@ describe('alternate daily running goal',()=>{
   expect(w.current).toMatchObject({ownDays:2,groupDays:4,ownMinutes:53,groupMinutes:107})
   expect(w.group).toBe(10)
   expect(bossInfo(c,[daily,peer],now).current).toMatchObject({damage:450,contributions:[200,200]})
-  const r=getRewards(c,entries,now,[daily,peer],'terran','2027-01-02')
+  const r=getRewards(c,entries,now,[daily,peer],'iron_frontier','2027-01-02')
   expect(r.base).toBe(200)
   expect(r.achievements.find(x=>x.id==='first')?.unlocked).toBe(true)
   expect(r.bonuses.leader).toBe(0) // old minute-only bonus must stay minute-only

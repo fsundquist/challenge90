@@ -1,7 +1,7 @@
 import {kinds,today,type Activity,type Challenge} from './domain'
 import {weekBlocks} from './weekly'
 
-export const AEROBIC_KINDS=['Promenad','Rodd','Löpning','Cykling','Simning','Skidor'] as const
+export const AEROBIC_KINDS=['Promenad','Rodd','Löpning','Cykling','Simning','Skidor','Dans'] as const
 export const BALANCE_RULES=[
  {id:'cardio',label:'Kondition',target:150,xp:50,unit:'min',description:'150 min konditionsaktivitet på upplevd intensitet 3–5. Högst 60 min per dag; högre intensitet ger inte mer.'},
  {id:'strength',label:'Styrka',target:2,xp:50,unit:'dagar',description:'Minst 15 min styrketräning på två olika dagar.'},

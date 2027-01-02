@@ -1,7 +1,7 @@
 import type {Activity} from './domain'
 export type FeedItem={id:string;activity_date:string;kind:string;minutes:number;intensity?:number|null;name:string;own:boolean;likes:number;liked:boolean}
 export type FeedPage={sharing:boolean;has_more:boolean;items:FeedItem[]}
-export const activityEmoji:Record<string,string>={Promenad:'🚶',Rodd:'🚣',Löpning:'🏃',Cykling:'🚴',Styrketräning:'🏋️',Simning:'🏊',Skidor:'⛷️',Övrigt:'💪'}
+export const activityEmoji:Record<string,string>={Promenad:'🚶',Rodd:'🚣',Löpning:'🏃',Cykling:'🚴',Styrketräning:'🏋️',Simning:'🏊',Skidor:'⛷️',Yoga:'🧘',Pilates:'🤸',Dans:'💃',Rörlighet:'🤸',Övrigt:'💪'}
 export function changeLike(item:FeedItem,liked:boolean):FeedItem{
  if(item.own||item.liked===liked)return item
  return {...item,liked,likes:Math.max(0,item.likes+(liked?1:-1))}
