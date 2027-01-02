@@ -191,3 +191,11 @@ Funktionen körs som SQL Editor-användaren (security invoker), ligger i ett sep
 Referenser: [Supabase password security](https://supabase.com/docs/guides/auth/password-security), [API keys](https://supabase.com/docs/guides/getting-started/api-keys), [User management](https://supabase.com/docs/guides/auth/managing-user-data), [GitHub Pages HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https), [IMY – rättigheter](https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/de-registrerades-rattigheter/).
 
 Tester: `npm test`, `node tests/privacy-db.mjs`, `npm run build` och `python tests/browser_privacy.py` mot produktionspreview med testkonfiguration. Lokal databassimulering är inte verifiering av den verkliga Supabase-instansen.
+
+## Version 1.10 – två vägar till dagsmålet
+
+Kör `supabase/migrations/20270102_running_distance.sql` före publicering. Förutsätter v1.9. Befintliga aktiviteter bevaras med null som löpsträcka. På översikten visas två separata indikatorer och en genväg till löpning. Registrera verklig tid och, för löpning, valfri sträcka i km (decimalpunkt eller decimalkomma). Avståndet lagras i hela meter. Dagsmålet är uppnått när dagens totala aktivitet är minst 30 minuter **eller** den sammanlagda löpsträckan är minst 5 000 meter. Ingen kombination av två ofullständiga mål, och högst ett godkänt dagsmål per dag. Sträcka för andra aktivitetstyper godtas inte. Redigering/radering räknar om målet; inga gamla registreringar ges påhittad sträcka eller tid.
+
+Kalender, streak, grund-XP, märken, veckoutmaningar, lagmål, leaderboard och bossdamage använder samma dagsmålsregel. Faktiska minuter visas oförändrade i totalsummor. Träningsbalansen och tidigare minutbaserade specialbonusar är oförändrade. Gruppens API visar endast datum för dagar som godkänts via löpning när minuter inte räcker; exakt löpsträcka förblir privat, även i delade feedposter. Integritetspolicyn är uppdaterad. Uppdatera installerade PWA-klienter efter publicering eftersom äldre klienter endast räknar minuter.
+
+Verifiering: `npm test`, `node tests/distance-db.mjs`, `npm run build`, `python tests/browser_distance.py` mot demoläge i produktionspreview. Inga ändringar av verklig Supabase-instans utförs i testen.

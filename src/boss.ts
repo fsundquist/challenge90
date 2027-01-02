@@ -1,4 +1,4 @@
-import {today,type Challenge} from './domain'
+import {today,dayDone,type Challenge} from './domain'
 import {weekBlocks,type Daily} from './weekly'
 export const BOSS_DAY_DAMAGE=100
 export const BOSS_TEAM_DAMAGE=50
@@ -13,7 +13,7 @@ export function bossInfo(c:Challenge,group:Daily[],now=today()){
  const enabled=group.length>=2
  const weeks=weekBlocks(c).map((days,i)=>{
   const elapsed=days.filter(d=>d<=now)
-  const done=(m:Daily,d:string)=>(m[d]||0)>=c.goal
+  const done=(m:Daily,d:string)=>dayDone(m[d],c.goal)
   const contributions=group.map(m=>elapsed.filter(d=>done(m,d)).length*BOSS_DAY_DAMAGE)
   const teamDays=enabled?elapsed.filter(d=>d<now&&group.every(m=>done(m,d))).length:0
   const teamDamage=teamDays*BOSS_TEAM_DAMAGE

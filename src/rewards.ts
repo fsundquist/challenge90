@@ -2,7 +2,7 @@ import {FACTIONS,type Faction} from './factions'
 import {balanceInfo} from './balance'
 import {bossInfo} from './boss'
 import {weekInfo} from './weekly'
-import {dates, kinds, stats, sumActivities, today, type Activity, type Challenge} from './domain'
+import {dates, kinds, stats, sumActivityDays, today, dayDone, dailyMinutes, type Activity, type Challenge, type Daily} from './domain'
 
 export const XP_PER_DAY = 100
 export const XP_THRESHOLDS = [0,1000,2000,3000,6000,9000] as const
@@ -17,20 +17,19 @@ export function levelProgress(done:number,bonus=0,faction:Faction='terran') {
     remainingXp:next ? next.xp-xp : 0}
 }
 
-type Daily=Record<string,number>
 export function sharedBonuses(c:Challenge,daily:Daily,groupDaily:Daily[],now=today(),legacyBefore?:string){
  let run=0,streak=0,leader=0
  for(const d of dates(c).filter(d=>d<=now)){
-  const own=daily[d]||0
-  if(own>=c.goal){run++;if(run%7===0)streak+=50}else run=0
+  const own=dailyMinutes(daily[d])
+  if(dayDone(daily[d],c.goal)){run++;if(run%7===0)streak+=50}else run=0
   // Only award when the day is closed and at least two people reached the goal.
-  const eligible=groupDaily.map(m=>m[d]||0).filter(m=>m>=c.goal)
+  const eligible=groupDaily.map(m=>dailyMinutes(m[d])).filter(m=>m>=c.goal)
   if(d<now&&(!legacyBefore||d<legacyBefore)&&own>=c.goal&&eligible.length>=2&&Math.min(60,own)===Math.max(...eligible.map(m=>Math.min(60,m))))leader+=25
  }
  return {streak,leader}
 }
 export function activityBonuses(c:Challenge,entries:Activity[],now=today(),legacyBefore?:string){
- const ds=new Set(dates(c).filter(d=>d<=now)),typeMinutes=new Map<string,number>(),moderate:Daily={}
+ const ds=new Set(dates(c).filter(d=>d<=now)),typeMinutes=new Map<string,number>(),moderate:Record<string,number>={}
  for(const e of entries){
   if(!ds.has(e.activity_date)||e.minutes<=0)continue
   if(kinds.includes(e.kind as typeof kinds[number]))typeMinutes.set(e.kind,(typeMinutes.get(e.kind)||0)+e.minutes)
@@ -46,14 +45,14 @@ export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDa
   const elapsed = dates(c).filter(d => d <= now)
   const validDates = new Set(elapsed)
   const valid = entries.filter(e => validDates.has(e.activity_date) && e.minutes > 0)
-  const daily = sumActivities(valid)
+  const daily = sumActivityDays(valid)
   const s = stats(c, daily, now)
   const types = new Set(valid.filter(e => kinds.includes(e.kind as typeof kinds[number])).map(e => e.kind)).size
   // A comeback is a 7-day run AFTER a missed day and at least one earlier completed day.
   // Today does not count as missed until it ends.
   let seenSuccess=false, seenMiss=false, comebackRun=0, comebackBest=0
   for (const day of elapsed) {
-    if ((daily[day] || 0) >= c.goal) {
+    if (dayDone(daily[day],c.goal)) {
       seenSuccess=true
       if (seenMiss) { comebackRun++; comebackBest=Math.max(comebackBest,comebackRun) }
     } else if (day < now) {

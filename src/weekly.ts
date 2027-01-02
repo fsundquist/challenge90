@@ -1,5 +1,5 @@
-import {dates,stats,today,type Challenge} from './domain'
-export type Daily=Record<string,number>
+import {dates,stats,today,dayDone,dailyMinutes,type Challenge,type Daily} from './domain'
+export type {Daily} from './domain'
 export const WEEKLY_XP=40
 export const GROUP_DAY_XP=10
 type Rule='days5'|'run3'|'days6'|'halves'|'perfect'
@@ -8,7 +8,7 @@ export function weekBlocks(c:Challenge):string[][]{
  const ds=dates(c)
  return Array.from({length:Math.ceil(ds.length/7)},(_,i)=>ds.slice(i*7,(i+1)*7))
 }
-const isDone=(daily:Daily,d:string,goal:number,now:string)=>d<=now&&(daily[d]||0)>=goal
+const isDone=(daily:Daily,d:string,goal:number,now:string)=>d<=now&&dayDone(daily[d],goal)
 export function weekMission(block:string[],number:number,daily:Daily,goal:number,now:string){
  const rule=rules[(number-1)%rules.length], done=block.map(d=>isDone(daily,d,goal,now))
  const count=done.filter(Boolean).length
@@ -42,8 +42,8 @@ export function weekInfo(c:Challenge,daily:Daily,groupDaily:Daily[],now=today())
   const groupTarget=Math.ceil(capacity*0.8)
   const teamDays=elapsed.filter(d=>groupDaily.length>=2&&groupDay(d)===groupDaily.length).length
   return {number:i+1,start:block[0],end:block.at(-1)!,days:block,elapsed:elapsed.length,ownDays,
-   ownMinutes:elapsed.reduce((n,d)=>n+(daily[d]||0),0),
-   groupMinutes:elapsed.reduce((n,d)=>n+groupDaily.reduce((s,m)=>s+(m[d]||0),0),0),
+   ownMinutes:elapsed.reduce((n,d)=>n+dailyMinutes(daily[d]),0),
+   groupMinutes:elapsed.reduce((n,d)=>n+groupDaily.reduce((s,m)=>s+dailyMinutes(m[d]),0),0),
    groupDays,capacity,groupTarget,teamDays,mission:weekMission(block,i+1,daily,c.goal,now),
    closed:block.at(-1)!<now}
  })

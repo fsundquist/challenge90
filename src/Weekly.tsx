@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {CalendarRange,Check,ChevronLeft,ChevronRight,Flag,Users,Trophy,Flame,Clock} from 'lucide-react'
-import {dayLabel,type Challenge} from './domain'
+import {dayLabel,dayDone,dailyMinutes,type Challenge} from './domain'
 import {GROUP_DAY_XP,WEEKLY_XP,type WeekInfo,type Daily} from './weekly'
 
 function Progress({value,max,label}:{value:number;max:number;label:string}){
@@ -35,7 +35,7 @@ export function WeeklyPage({info,challenge,daily,now,onBack}:{info:WeekInfo;chal
   <section className="panel space-y-4">
    <div className="flex justify-between items-center gap-2"><button className="secondary !p-2" aria-label="Föregående vecka" disabled={w.number<=1} onClick={()=>setIndex(i=>i-1)}><ChevronLeft/></button><div className="text-center"><h2 className="font-bold text-lg">Vecka {w.number}</h2><p className="muted">{range(w.start,w.end)}</p></div><button className="secondary !p-2" aria-label="Nästa vecka" disabled={w.number-1>=last} onClick={()=>setIndex(i=>i+1)}><ChevronRight/></button></div>
    <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-app-soft p-3"><p className="muted">Godkända dagar</p><p className="text-2xl font-black">{w.ownDays}/{w.days.length}</p></div><div className="rounded-xl bg-app-soft p-3"><p className="muted">Aktivitet</p><p className="text-2xl font-black">{w.ownMinutes} <span className="text-sm">min</span></p></div></div>
-   <div className="grid gap-2" style={{gridTemplateColumns:`repeat(${w.days.length},minmax(0,1fr))`}}>{w.days.map(d=>{const n=d<=now?(daily[d]||0):0;return <div key={d} className="min-w-0 text-center"><div className="h-20 rounded-lg bg-app-soft flex flex-col justify-end overflow-hidden"><div className={`rounded-lg ${n>=challenge.goal?'bg-app-progress':'bg-app-track'}`} style={{height:Math.min(n/Math.max(challenge.goal,1)*70,100)+'%'}}/></div><p className="text-[10px] text-app-muted mt-1">{d.slice(-2)}</p><p className="text-[10px] font-semibold">{d<=now?n:'–'}</p></div>})}</div>
+   <div className="grid gap-2" style={{gridTemplateColumns:`repeat(${w.days.length},minmax(0,1fr))`}}>{w.days.map(d=>{const n=d<=now?dailyMinutes(daily[d]):0;return <div key={d} className="min-w-0 text-center"><div className="h-20 rounded-lg bg-app-soft flex flex-col justify-end overflow-hidden"><div className={`rounded-lg ${d<=now&&dayDone(daily[d],challenge.goal)?'bg-app-progress':'bg-app-track'}`} style={{height:Math.min(n/Math.max(challenge.goal,1)*70,100)+'%'}}/></div><p className="text-[10px] text-app-muted mt-1">{d.slice(-2)}</p><p className="text-[10px] font-semibold">{d<=now?n:'–'}</p></div>})}</div>
    <p className="muted">Minuter per dag · markerat i din fraktionsfärg när dagsmålet nås</p>
    {previous&&w.closed&&previous.closed&&<p className="muted">Förra veckan: {previous.ownDays} godkända dagar · {previous.ownMinutes} min.</p>}
   </section>
