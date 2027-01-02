@@ -10,7 +10,7 @@ with sync_playwright() as p:
     def boss():
         page.get_by_role('button',name='Boss Battles',exact=True).click()
         page.get_by_role('heading',name='Boss Battles').wait_for()
-        return int(page.get_by_text('Fredrik',exact=True).last.locator('..').inner_text().split('\n')[-1].replace(' damage','').replace('\xa0','').replace(' ',''))
+        return int(page.get_by_text('Fredrik',exact=True).last.locator('..').inner_text().split('\n')[-1].replace(' dagsmål','').replace('\xa0','').replace(' ',''))
     before=boss()
     page.get_by_role('button',name='Föregående boss').click()
     page.get_by_role('button',name='Nästa boss').click()
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Spara aktivitet').click()
     page.get_by_text('Dagens mål är uppnått!',exact=True).first.wait_for()
     if page.get_by_role('button',name='Stäng firande').count():page.get_by_role('button',name='Stäng firande').click()
-    assert boss()==before+100
+    assert boss()==before+1
     page.screenshot(path='/tmp/c90-v16-boss.png')
     nav('Översikt')
     page.get_by_role('button',name='Träningsbalans',exact=True).click()
@@ -39,13 +39,21 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Intensitet 5: Mycket ansträngande').click()
     page.get_by_role('button',name='Spara aktivitet').click()
     if page.get_by_role('button',name='Stäng firande').count():page.get_by_role('button',name='Stäng firande').click()
-    assert boss()==before+100
+    assert boss()==before+1
     nav('Översikt')
     page.get_by_role('button',name='Träningsbalans',exact=True).click()
     assert page.get_by_role('progressbar',name='Kondition',exact=True).get_attribute('aria-valuenow')=='15'
     assert page.get_by_role('progressbar',name='Lugna aktivitetsdagar',exact=True).get_attribute('aria-valuenow')=='0'
     page.reload()
-    assert boss()==before+100
+    assert boss()==before+1
+    nav('Gruppen')
+    journey=page.get_by_role('region',name='Lagets säsongsresa')
+    assert journey.is_visible()
+    assert journey.locator('[aria-label^="Vecka "]').count()==13
+    assert journey.get_by_text('uppnådda dagsmål tillsammans',exact=False).is_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    journey.get_by_role('button',name='Heja på laget i flödet').click()
+    page.get_by_role('heading',name='Aktivitetsfeed').wait_for()
     assert not errors,errors
-    print('PASS: boss damage capped, balanced weekly progress, history navigation, mobile layout and reload')
+    print('PASS: equal boss contributions capped, balanced weekly progress, history navigation, mobile layout and reload')
     browser.close()

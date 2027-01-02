@@ -3,7 +3,7 @@ import {Activity as ActivityIcon,CalendarDays,ChartNoAxesCombined,Check,ChevronL
 import type {Session} from '@supabase/supabase-js'
 import {supabase} from './supabase'
 import {PrivacyFooter,type PrivacyView} from './Privacy'
-import {getRewards,levelProgress,withSustainableRewards} from './rewards'
+import {getRewards,levelProgress,withSustainableRewards,withCooperativeBosses} from './rewards'
 import {RewardsPage,RewardsSummary} from './Rewards'
 import Feed from './Feed'
 import Poll,{PollLink} from './Poll'
@@ -13,7 +13,8 @@ import {ConsistencyCard,SustainableBalance} from './SustainablePanel'
 import {usePauses} from './usePauses'
 import {personalProgress,protectedDay} from './personal'
 import {PauseQuick,PauseManager,PersonalProgress,ProgressLink} from './PersonalProgress'
-import {BossPage,BossSummary} from './BossBattle'
+import {BossPage,BossSummary,TeamJourney} from './BossBattle'
+import {cooperativeBossInfo} from './boss'
 import {GroupGoal,WeeklySummary,WeeklyPage} from './Weekly'
 import Celebration from './Celebration'
 import {useAppearance} from './useAppearance'
@@ -102,7 +103,8 @@ function App(){
  const rewardStart=supabase?payload?.starts_on??addDays(now,1):c.start_date
  const sustainability=sustainableProgress(c,own,rewardStart,now,pauseDays)
  const score=supabase?payload?.own??null:demoSustainable(c,own,groupDaily,rewardStart,now)
- const rewards=presentRewards(withSustainableRewards(getRewards(c,own,now,groupDaily,faction,c.start_date,rewardStart,pauseDays),score,sustainability),appearance.value)
+ const teamBoss=cooperativeBossInfo(c,groupDaily,now)
+ const rewards=presentRewards(withCooperativeBosses(withSustainableRewards(getRewards(c,own,now,groupDaily,faction,c.start_date,rewardStart,pauseDays),score,sustainability),teamBoss),appearance.value)
  const oldWeekly=weekInfo(c,daily,groupDaily,now)
  const weekly={...oldWeekly,records:{...oldWeekly.records,streak:s.best}}
  const changeFaction=(f:Faction)=>{if(!supabase){setDemoFaction(f);try{localStorage.setItem('challenge90-demo-faction',f)}catch{};return}void run(async()=>{const {error:e}=await supabase!.rpc('set_faction_key',{p_faction:f});if(e)throw e;setFactionMap(old=>({...old,[data.me.id]:f}));setMessage('Fraktion sparad.')})}
@@ -134,7 +136,7 @@ function App(){
  {!pausedToday&&<WeeklySummary info={weekly} onOpen={()=>setTab('weekly')}/>}
  <PollLink onOpen={()=>setTab('poll')}/>
  <ConsistencyCard pauseReady={pause.ready} info={sustainability} starts={rewardStart} now={now} ready={xpReady} onOpen={()=>setTab('balance')}/>
- {rewards.boss&&<BossSummary info={rewards.boss} mode={appearance.value} onOpen={()=>setTab('boss')}/>}
+ <BossSummary info={teamBoss} mode={appearance.value} onOpen={()=>setTab('boss')}/>
  <WorldProgress mode={appearance.value} done={s.done} duration={c.duration} onChange={()=>setTab('appearance')}/>
  <RewardsSummary reward={rewards} mode={appearance.value} onOpen={()=>setTab('rewards')}/>
  <section className="panel space-y-4"><div className="flex justify-between items-center"><h2 className="text-xl font-bold">Din resa</h2><button className="text-sm font-semibold underline" onClick={()=>setTab('calendar')}>Kalender</button></div>{calendar}<div className="flex flex-wrap gap-3 text-xs text-app-muted"><CalendarLegend/></div></section>
@@ -144,12 +146,12 @@ function App(){
  {tab==='pauses'&&<PauseManager {...pauseProps} onBack={()=>setTab('home')}/>}
  {tab==='appearance'&&<AppearancePage value={appearance.value} faction={faction} ready={appearance.ready&&(!supabase||online)} saving={appearance.saving} failed={appearance.failed} error={!online&&supabase?'Anslut för att spara ditt designval.':appearance.error} onChange={appearance.change} onRetry={appearance.retry} onBack={()=>setTab('home')} onFaction={()=>setTab('rewards')}/>}
  {tab==='balance'&&<SustainableBalance info={sustainability} starts={rewardStart} now={now} ready={xpReady} onBack={()=>setTab('home')}/>}
- {tab==='boss'&&rewards.boss&&<BossPage info={rewards.boss} mode={appearance.value} members={data.members} onBack={()=>setTab('home')}/>}
+ {tab==='boss'&&<BossPage info={teamBoss} mode={appearance.value} members={data.members} onBack={()=>setTab('home')}/>}
  {tab==='weekly'&&<WeeklyPage pauseReady={pause.ready} info={weekly} challenge={c} daily={daily} now={now} onBack={()=>setTab('home')}/>}
  {tab==='poll'&&<Poll key={data.me.id+':'+c.id} online={online} onBack={()=>setTab('home')}/>}
  {tab==='feed'&&<Feed key={data.me.id} entries={own} name={data.me.name} now={now} online={online}/>}
  {tab==='rewards'&&<RewardsPage reward={rewards} mode={appearance.value} onFactionChange={changeFaction} canChange={!busy&&(!supabase||(online&&factionMap!==null))}/>}
- {tab==='group'&&<><div className="flex justify-between items-center"><div><h1 className="text-3xl font-black">Gruppen</h1><p className="muted">{ranked.length} deltagare · samma mål</p></div>{supabase&&<button className="secondary" disabled={busy} onClick={()=>run(refresh)}>Uppdatera</button>}</div><PollLink onOpen={()=>setTab('poll')}/><GroupGoal info={weekly} active={canLog}/>{rewards.boss&&<BossSummary info={rewards.boss} mode={appearance.value} onOpen={()=>setTab('boss')}/>}<button className="secondary w-full" onClick={()=>setTab('weekly')}>Gruppens veckostatistik</button><section className="panel"><div className="flex justify-between mb-4"><h2 className="font-bold text-lg">Resultattavla</h2><ChartNoAxesCombined size={22} className="text-app-strong"/></div><div className="grid grid-cols-2 gap-2 mb-3"><button className={`secondary ${actualRank==='days'?'!bg-app-tint':''}`} onClick={()=>setRankBy('days')}>Godkända dagar</button><button className={`secondary ${actualRank==='xp'?'!bg-app-tint':''}`} disabled={!xpReady} onClick={()=>setRankBy('xp')}>XP</button></div><p className="muted mb-4">{xpReady?'Lika resultat ger delad placering.':'Bonusstatistiken är tillfälligt otillgänglig.'}</p>{ranked.map((m,i)=><div key={m.id} className="border-t border-app-line py-4"><div className="flex items-center gap-3"><span className="font-bold text-app-faint w-5">{ranked.findIndex(p=>actualRank==='xp'?p.xp.xp===m.xp.xp:p.s.done===m.s.done)+1}</span><div className={`w-10 h-10 rounded-full grid place-items-center font-bold shrink-0 ${isNewWorld(appearance.value)?'bg-app-tint text-app-strong':factionStyle[m.xp.faction].tile+' '+factionStyle[m.xp.faction].ink}`}>{m.name[0].toUpperCase()}</div><div className="flex-1 min-w-0"><p className="font-bold truncate">{m.name}{m.id===data.me.id?' (du)':''}</p><p className="muted flex flex-wrap items-center gap-1">{m.id===data.me.id&&pause.ready&&<><Flame size={14}/>{s.streak} dagar · </>}idag {dailyMinutes(m.daily[now])} min{dayDone(m.daily[now],c.goal)&&' · mål klart'}</p><p className="text-xs font-semibold text-app-strong mt-1">{xpReady?<>{isNewWorld(appearance.value)?'Nivå '+m.xp.level.level:FACTIONS[m.xp.faction].name+' · '+m.xp.level.title} · {m.xp.xp.toLocaleString('sv-SE')} XP</>:<>XP ej tillgängligt</>}</p></div><div className="font-black text-xl tabular-nums">{actualRank==='xp'?m.xp.xp.toLocaleString('sv-SE'):m.s.done}<span className="text-xs text-app-muted">{actualRank==='xp'?' XP':'/90'}</span></div></div><div className="ml-8 mt-3 bg-app-soft h-2 rounded-full overflow-hidden"><div className="bg-app-progress h-full rounded-full" style={{width:(m.s.done/90*100)+'%'}}/></div></div>)}</section></>}
+ {tab==='group'&&<><div className="flex justify-between items-center"><div><h1 className="text-3xl font-black">Gruppen</h1><p className="muted">{ranked.length} deltagare · samma mål</p></div>{supabase&&<button className="secondary" disabled={busy} onClick={()=>run(refresh)}>Uppdatera</button>}</div><PollLink onOpen={()=>setTab('poll')}/><GroupGoal info={weekly} active={canLog}/><TeamJourney info={teamBoss} mode={appearance.value} onCheer={()=>setTab('feed')}/><BossSummary info={teamBoss} mode={appearance.value} onOpen={()=>setTab('boss')}/><button className="secondary w-full" onClick={()=>setTab('weekly')}>Gruppens veckostatistik</button><section className="panel"><div className="flex justify-between mb-4"><h2 className="font-bold text-lg">Resultattavla</h2><ChartNoAxesCombined size={22} className="text-app-strong"/></div><div className="grid grid-cols-2 gap-2 mb-3"><button className={`secondary ${actualRank==='days'?'!bg-app-tint':''}`} onClick={()=>setRankBy('days')}>Godkända dagar</button><button className={`secondary ${actualRank==='xp'?'!bg-app-tint':''}`} disabled={!xpReady} onClick={()=>setRankBy('xp')}>XP</button></div><p className="muted mb-4">{xpReady?'Lika resultat ger delad placering.':'Bonusstatistiken är tillfälligt otillgänglig.'}</p>{ranked.map((m,i)=><div key={m.id} className="border-t border-app-line py-4"><div className="flex items-center gap-3"><span className="font-bold text-app-faint w-5">{ranked.findIndex(p=>actualRank==='xp'?p.xp.xp===m.xp.xp:p.s.done===m.s.done)+1}</span><div className={`w-10 h-10 rounded-full grid place-items-center font-bold shrink-0 ${isNewWorld(appearance.value)?'bg-app-tint text-app-strong':factionStyle[m.xp.faction].tile+' '+factionStyle[m.xp.faction].ink}`}>{m.name[0].toUpperCase()}</div><div className="flex-1 min-w-0"><p className="font-bold truncate">{m.name}{m.id===data.me.id?' (du)':''}</p><p className="muted flex flex-wrap items-center gap-1">{m.id===data.me.id&&pause.ready&&<><Flame size={14}/>{s.streak} dagar · </>}idag {dailyMinutes(m.daily[now])} min{dayDone(m.daily[now],c.goal)&&' · mål klart'}</p><p className="text-xs font-semibold text-app-strong mt-1">{xpReady?<>{isNewWorld(appearance.value)?'Nivå '+m.xp.level.level:FACTIONS[m.xp.faction].name+' · '+m.xp.level.title} · {m.xp.xp.toLocaleString('sv-SE')} XP</>:<>XP ej tillgängligt</>}</p></div><div className="font-black text-xl tabular-nums">{actualRank==='xp'?m.xp.xp.toLocaleString('sv-SE'):m.s.done}<span className="text-xs text-app-muted">{actualRank==='xp'?' XP':'/90'}</span></div></div><div className="ml-8 mt-3 bg-app-soft h-2 rounded-full overflow-hidden"><div className="bg-app-progress h-full rounded-full" style={{width:(m.s.done/90*100)+'%'}}/></div></div>)}</section></>}
  </main>
  {privacyFooter}
  <Celebration key={data.me.id+":"+c.id} identity={data.me.id+":"+c.id} reward={rewards} info={weekly} goalDay={canLog&&goalReached?now:''} calm={calmWorld(appearance.value)}/>

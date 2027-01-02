@@ -28,3 +28,24 @@ export function bossInfo(c:Challenge,group:Daily[],now=today()){
  return {enabled,weeks,selected,current:weeks[selected],wins:weeks.filter(w=>w.won).length,xp:weeks.reduce((n,w)=>n+w.xp,0)}
 }
 export type BossInfo=ReturnType<typeof bossInfo>
+
+// Live cooperative rules. Keep bossInfo above intact for legacy XP reconstruction.
+// Only the shared, already-authorized daily goal flags are used; no private pause data.
+export function cooperativeBossInfo(c:Challenge,group:Daily[],now=today()){
+ const enabled=group.length>=2
+ const weeks=weekBlocks(c).map((days,i)=>{
+  const elapsed=days.filter(d=>d<=now)
+  const contributions=group.map(m=>elapsed.filter(d=>dayDone(m[d],c.goal)).length)
+  const capacity=days.length*group.length
+  const hp=enabled?Math.ceil(capacity*.8):0
+  const damage=enabled?contributions.reduce((a,b)=>a+b,0):0
+  const [name,icon]=BOSSES[i%BOSSES.length]
+  return {number:i+1,name,icon,start:days[0],end:days.at(-1)!,closed:days.at(-1)!<now,
+   hp,damage,remaining:Math.max(0,hp-damage),won:enabled&&damage>=hp,contributions,teamDamage:0,xp:0,
+   capacity,days:days.length,started:days[0]<=now}
+ })
+ const selected=Math.max(0,weeks.filter(w=>w.start<=now).length-1)
+ return {enabled,weeks,selected,current:weeks[selected],wins:weeks.filter(w=>w.won).length,xp:0,
+  total:weeks.reduce((n,w)=>n+w.damage,0)}
+}
+export type CooperativeBossInfo=ReturnType<typeof cooperativeBossInfo>

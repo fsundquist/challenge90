@@ -104,3 +104,16 @@ export function withSustainableRewards(reward:Rewards,score:SustainableScore|nul
  }
  return {...reward,...levelProgress(0,score.xp,reward.faction),sustainable:score,xpAvailable:true,achievements,unlocked:achievements.filter(a=>a.unlocked).length}
 }
+
+// Presentation only. Never recalculate, add or subtract any XP here.
+export function withCooperativeBosses(reward:Rewards,boss:import('./boss').CooperativeBossInfo):Rewards{
+ const badge=(id:string,icon:string,name:string,description:string,target:number):Achievement=>({
+  id,icon,name,description,current:Math.min(boss.wins,target),target,unlocked:boss.enabled&&boss.wins>=target
+ })
+ const achievements=[...reward.achievements.filter(a=>a.id!=='boss1'&&a.id!=='boss13'),
+  badge('boss1','🤝','Första lagsegern','Ett gemensamt veckomål uppnått',1),
+  badge('team3','🌱','Tillsammans framåt','Tre gemensamma veckomål uppnådda',Math.min(3,boss.weeks.length)),
+  badge('team6','🏅','Stark gemenskap','Sex gemensamma veckomål uppnådda',Math.min(6,boss.weeks.length)),
+  badge('boss13','🌟','Hela vägen tillsammans','Alla gemensamma veckomål uppnådda',boss.weeks.length)]
+ return {...reward,boss,achievements,unlocked:achievements.filter(a=>a.unlocked).length}
+}
