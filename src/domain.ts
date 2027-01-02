@@ -6,7 +6,11 @@ export const today = (now=new Date()) => new Intl.DateTimeFormat('sv-SE',{timeZo
 export function addDays(date:string,n:number){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 export const dates = (c:Challenge)=>Array.from({length:c.duration},(_,i)=>addDays(c.start_date,i))
 export const RUN_GOAL_METERS=5000
-export const MAX_RUN_METERS=300000
+export const MAX_DISTANCE_METERS=300000
+export const MAX_RUN_METERS=MAX_DISTANCE_METERS
+export const distanceKinds=kinds.filter(k=>k!=='Styrketräning')
+export const supportsDistance=(kind:string)=>distanceKinds.some(k=>k===kind)
+export const distanceUnit=(kind:string):'m'|'km'=>kind==='Rodd'||kind==='Simning'?'m':'km'
 export type DayValue=number|{minutes:number;runMeters?:number;distanceGoal?:boolean}
 export type Daily=Record<string,DayValue>
 export const dailyMinutes=(v:DayValue|undefined)=>typeof v==='number'?v:v?.minutes||0
@@ -18,6 +22,14 @@ export function parseDistanceKm(value:string):number|null{
  if(!/^\d+(?:[.,]\d{1,3})?$/.test(raw))return NaN
  return Math.round(Number(raw.replace(',','.'))*1000)
 }
+export function parseActivityDistance(kind:string,value:string):number|null{
+ if(!supportsDistance(kind))return null
+ if(distanceUnit(kind)==='km')return parseDistanceKm(value)
+ const raw=value.trim();if(!raw)return null
+ return /^\d+$/.test(raw)?Number(raw):NaN
+}
+export const distanceInputValue=(kind:string,meters:number|null|undefined)=>meters==null?'':String(distanceUnit(kind)==='m'?meters:meters/1000)
+export const formatActivityDistance=(kind:string,meters:number)=>distanceUnit(kind)==='m'?new Intl.NumberFormat('sv-SE').format(meters)+' m':formatKm(meters)+' km'
 export function sumActivityDays(entries:Activity[]):Daily{
  const daily:Daily={}
  for(const a of entries){
@@ -44,7 +56,7 @@ export function stats(c:Challenge,daily:Daily,now=today()){
 }
 export const sumActivities=(entries:Activity[])=>entries.reduce<Record<string,number>>((acc,e)=>{acc[e.activity_date]=(acc[e.activity_date]||0)+e.minutes;return acc},{})
 export function validActivity(c:Challenge,e:Omit<Activity,'id'>,now=today()){
- return dates(c).includes(e.activity_date)&&e.activity_date<=now&&kinds.includes(e.kind as typeof kinds[number])&&Number.isInteger(e.minutes)&&e.minutes>=1&&e.minutes<=1440&&e.note.length<=300&&(e.distance_m==null||(e.kind==='Löpning'&&Number.isInteger(e.distance_m)&&e.distance_m>=1&&e.distance_m<=MAX_RUN_METERS))&&(e.intensity==null||(Number.isInteger(e.intensity)&&e.intensity>=1&&e.intensity<=5))
+ return dates(c).includes(e.activity_date)&&e.activity_date<=now&&kinds.includes(e.kind as typeof kinds[number])&&Number.isInteger(e.minutes)&&e.minutes>=1&&e.minutes<=1440&&e.note.length<=300&&(e.distance_m==null||(supportsDistance(e.kind)&&Number.isInteger(e.distance_m)&&e.distance_m>=1&&e.distance_m<=MAX_DISTANCE_METERS))&&(e.intensity==null||(Number.isInteger(e.intensity)&&e.intensity>=1&&e.intensity<=5))
 }
 export const dayLabel=(d:string)=>new Intl.DateTimeFormat('sv-SE',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'))
 

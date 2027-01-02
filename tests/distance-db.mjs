@@ -59,5 +59,36 @@ await db.query('delete from public.activities where id=$1',[added])
 assert.deepEqual((await dash()).members.find(x=>x.id===A).distance_days,[])
 await db.query("update public.activities set minutes=30,distance_m=5000 where id=$1",[P])
 assert.deepEqual((await dash()).members.find(x=>x.id===A).distance_days,[])
+// v1.12: the old running-only constraint is widened without touching data.
+await db.exec('reset role')
+await sql('supabase/migrations/20270102_feature_poll.sql')
+const priorActivities=(await db.query('select * from public.activities order by id')).rows
+const priorMembers=(await db.query('select * from public.members order by user_id')).rows
+const previousDashboardDefinition=(await db.query("select pg_get_functiondef('public.challenge_dashboard()'::regprocedure) as d")).rows[0].d
+await sql('supabase/migrations/20270102_v112_activity_distance.sql')
+await sql('supabase/migrations/20270102_v112_activity_distance.sql')
+assert.deepEqual((await db.query('select * from public.activities order by id')).rows,priorActivities)
+assert.deepEqual((await db.query('select * from public.members order by user_id')).rows,priorMembers)
+assert.equal((await db.query("select pg_get_functiondef('public.challenge_dashboard()'::regprocedure) as d")).rows[0].d,previousDashboardDefinition)
+await role(A)
+await db.query('update public.activities set minutes=20,distance_m=4999 where id=$1',[P])
+let other
+for(const kind of ['Promenad','Rodd','Cykling','Simning','Skidor','Övrigt']){
+ other=(await db.query("insert into public.activities(challenge_id,activity_date,kind,minutes,distance_m) values($1,$2,$3,5,7000) returning id",[G,day,kind])).rows[0].id
+ const self=(await dash()).members.find(x=>x.id===A)
+ assert.equal(self.daily[day],25);assert.deepEqual(self.distance_days,[])
+ assert.equal((await db.query('select distance_m from public.activities where id=$1',[other])).rows[0].distance_m,7000)
+ for(const value of [0,-5,300001])await assert.rejects(db.query('update public.activities set distance_m=$1 where id=$2',[value,other]),/check constraint/)
+ await assert.rejects(db.query("update public.activities set kind='Styrketräning' where id=$1",[other]),/check constraint/)
+ await db.query('delete from public.activities where id=$1',[other])
+}
+const row=(await db.query("insert into public.activities(challenge_id,activity_date,kind,minutes,distance_m) values($1,$2,'Rodd',5,2000) returning id",[G,day])).rows[0].id
+await db.query('update public.activities set distance_m=5000 where id=$1',[P])
+assert.deepEqual((await dash()).members.find(x=>x.id===A).distance_days,[day])
+await role(B)
+assert.equal((await db.query('select * from public.activities where id=$1',[row])).rows.length,0)
+assert.equal((await db.query('update public.activities set distance_m=9000 where id=$1 returning id',[row])).rows.length,0)
+assert.ok(!JSON.stringify(await dash()).includes('distance_m'))
+assert.ok(!JSON.stringify((await db.query('select public.get_group_feed(0) as f')).rows[0].f).includes('distance_m'))
 await db.close()
-console.log('PASS: additive/idempotent migration, 5km threshold, summed distance, actual minutes, edit/delete, validation, masked names, group isolation, no private distance in feed')
+console.log('PASS: additive/idempotent migration, 5km threshold, summed distance, actual minutes, edit/delete, validation, masked names, group isolation, no private distance in feed; v1.12: expanded distance types, existing data unchanged, no non-running goal credit')

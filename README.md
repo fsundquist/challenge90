@@ -207,3 +207,9 @@ Kör `supabase/migrations/20270102_feature_poll.sql` före publicering. Föruts�
 En röst per medlemskap, servervaliderad och atomiskt ersatt. Inga direkta klientbehörigheter till tabellen; RPC hämtar medlemskap från inloggad användare och lämnar endast egna val samt gruppaggregat efter egen röst. Individuella val är inte synliga för andra i appen, men kan ibland härledas i små grupper. Raderade medlemskap/konton raderar även rösten. Appens demoläge har märkta exempelröster, utan koppling till livegruppen. Befintliga aktiviteter, XP och gruppinställningar ändras inte. Ingen automatisk publicering av vinnande förslag.
 
 Verifiering: `npm test`, `node tests/poll-db.mjs`, `npm run build`, `python tests/browser_poll.py` mot demoläge i produktionspreview.
+
+## Version 1.12 – valfri distans för fler aktiviteter
+
+Förutsätter v1.11. Kör `supabase/migrations/20270102_v112_activity_distance.sql` före publicering. Promenad, löpning, cykling, skidor och övrigt (t.ex. vandring) får valfri distans i kilometer; rodd och simning i hela meter. Distans lagras fortfarande i hela meter (1–300 000 m), visas i egen historik och kan ändras/raderas. Styrketräning saknar distansfält. Byte mellan enheter konverterar giltigt värde och byte till styrketräning rensar distansen. Vid tomt fält lagras null. Exakt distans förblir privat, även i aktivitetsfeed.
+
+Dagsmålet är oförändrat: 30 min fysisk aktivitet eller sammanlagt 5 km **löpning**. Andra distanser ger ingen extra XP eller godkänd dag. Migreringen ersätter endast befintlig distansconstraint och förändrar inga befintliga aktivitetsrader, konton eller röster. Verifiering: `npm test`, `node tests/distance-db.mjs`, `npm run build` samt `python tests/browser_all_distances.py` mot demoläge i produktionspreview.

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest'
-import {sumActivityDays,dayDone,stats,memberDays,validActivity,parseDistanceKm,runMeters,type Activity,type Challenge} from '../src/domain'
+import {sumActivityDays,dayDone,stats,memberDays,validActivity,parseDistanceKm,parseActivityDistance,distanceInputValue,formatActivityDistance,supportsDistance,runMeters,type Activity,type Challenge} from '../src/domain'
 import {getRewards,sharedBonuses} from '../src/rewards'
 import {weekInfo} from '../src/weekly'
 import {bossInfo} from '../src/boss'
@@ -45,10 +45,32 @@ describe('alternate daily running goal',()=>{
   expect(weekInfo(c,daily,[daily],'2027-01-08').current.number).toBe(2)
   expect(weekInfo(c,daily,[daily],'2027-01-08').weeks[0].mission.complete).toBe(true)
  })
+ it('allows exactly the supported distances and never counts non-running distance toward the 5 km goal',()=>{
+  for(const kind of ['Promenad','Rodd','Cykling','Simning','Skidor','Övrigt']){
+   expect(supportsDistance(kind)).toBe(true)
+   expect(validActivity(c,a(8000,10,d,kind),now)).toBe(true)
+   expect(dayDone(sumActivityDays([a(8000,10,d,kind),a(2000,10)])[d],30)).toBe(false)
+   expect(dayDone(sumActivityDays([a(8000,30,d,kind)])[d],30)).toBe(true)
+  }
+  expect(supportsDistance('Styrketräning')).toBe(false)
+ })
+ it('parses, edits and formats activity-specific units in whole meters',()=>{
+  expect(parseActivityDistance('Rodd','2500')).toBe(2500)
+  expect(parseActivityDistance('Simning','500')).toBe(500)
+  expect(parseActivityDistance('Rodd','2,5')).toBeNaN()
+  expect(parseActivityDistance('Rodd','')).toBeNull()
+  expect(parseActivityDistance('Cykling','12,345')).toBe(12345)
+  expect(parseActivityDistance('Styrketräning','5')).toBeNull()
+  expect(distanceInputValue('Rodd',2501)).toBe('2501')
+  expect(distanceInputValue('Löpning',2501)).toBe('2.501')
+  expect(formatActivityDistance('Simning',750)).toBe('750 m')
+  expect(formatActivityDistance('Cykling',12500)).toBe('12,5 km')
+ })
  it('validates meters and locale-aware inputs',()=>{
   for(const x of [0,-5,1.5,300001,NaN])expect(validActivity(c,a(x),now)).toBe(false)
   expect(validActivity(c,a(5000),now)).toBe(true)
-  expect(validActivity(c,a(5000,24,d,'Rodd'),now)).toBe(false)
+  expect(validActivity(c,a(5000,24,d,'Rodd'),now)).toBe(true)
+  expect(validActivity(c,a(5000,24,d,'Styrketräning'),now)).toBe(false)
   expect(validActivity(c,a(null,30,d,'Rodd'),now)).toBe(true)
   expect(parseDistanceKm('5,001')).toBe(5001)
   expect(parseDistanceKm('5.0')).toBe(5000)
