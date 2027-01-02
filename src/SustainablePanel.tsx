@@ -6,11 +6,11 @@ type Info=ReturnType<typeof sustainableProgress>
 function Bar({n,max,label}:{n:number;max:number;label:string}){
  return <div role="progressbar" aria-label={label} aria-valuenow={Math.min(n,max)} aria-valuemin={0} aria-valuemax={max} className="h-2.5 bg-app-track rounded-full overflow-hidden"><div className="h-full bg-app-progress rounded-full" style={{width:Math.min(100,n/max*100)+'%'}}/></div>
 }
-export function ConsistencyCard({info,starts,now,ready,onOpen}:{info:Info;starts:string;now:string;ready:boolean;onOpen:()=>void}){
+export function ConsistencyCard({info,starts,now,ready,pauseReady=true,onOpen}:{info:Info;starts:string;now:string;ready:boolean;pauseReady?:boolean;onOpen:()=>void}){
  return <section className="panel space-y-3">
-  <div className="flex items-center gap-3"><HeartPulse className="text-app-strong shrink-0" size={28}/><div className="flex-1"><h2 className="font-bold text-lg">Din kontinuitet</h2><p className="muted">{info.achieved} av {info.elapsed} avslutade eller godkända dagar</p></div><b className="text-2xl tabular-nums">{info.percent===null?'–':info.percent+'%'}</b></div>
-  <Bar n={info.achieved} max={Math.max(1,info.elapsed)} label="Kontinuitet"/>
-  <p className="muted">Dagens oavslutade mål räknas inte som missat. Varje dag räknas lika.</p>
+  <div className="flex items-center gap-3"><HeartPulse className="text-app-strong shrink-0" size={28}/><div className="flex-1"><h2 className="font-bold text-lg">Din kontinuitet</h2><p className="muted">{pauseReady?<>{info.achieved} av {info.elapsed} räknade dagar</>:'Pausdagar kunde inte läsas'}</p></div><b className="text-2xl tabular-nums">{!pauseReady||info.percent===null?'–':info.percent+'%'}</b></div>
+  {pauseReady&&<Bar n={info.achieved} max={Math.max(1,info.elapsed)} label="Kontinuitet"/>}
+  <p className="muted">Dagens oavslutade mål räknas inte som missat. Pausdagar hoppas över om dagsmålet inte är uppnått. {pauseReady&&info.paused>0&&<>{info.paused} skyddade pausdagar.</>}</p>
   {ready&&now<starts&&<p className="text-sm font-semibold">Nya bonusregler börjar {dayLabel(starts)}. Tidigare XP finns kvar.</p>}
   <button className="secondary w-full" onClick={onOpen}>Träningsbalans</button>
  </section>

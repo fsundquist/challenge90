@@ -46,11 +46,11 @@ export function memberDays(m:Member):Daily{
  for(const d of m.distance_days||[])daily[d]={minutes:dailyMinutes(daily[d]),distanceGoal:true}
  return daily
 }
-export function stats(c:Challenge,daily:Daily,now=today()){
+export function stats(c:Challenge,daily:Daily,now=today(),pauses:ReadonlySet<string>=new Set()){
  const ds=dates(c).filter(d=>d<=now), done=ds.filter(d=>dayDone(daily[d],c.goal)).length
  let streak=0,best=0,run=0
- for(const d of ds){if(dayDone(daily[d],c.goal)){run++;best=Math.max(best,run)}else run=0}
- const eligible=ds.filter(d=>d!==now||dayDone(daily[d],c.goal))
+ for(const d of ds){if(dayDone(daily[d],c.goal)){run++;best=Math.max(best,run)}else if(!pauses.has(d))run=0}
+ const eligible=ds.filter(d=>(d!==now||dayDone(daily[d],c.goal))&&(!pauses.has(d)||dayDone(daily[d],c.goal)))
  for(let i=eligible.length-1;i>=0;i--){if(!dayDone(daily[eligible[i]],c.goal))break;streak++}
  return {done,streak,best,total:ds.reduce((s,d)=>s+dailyMinutes(daily[d]),0),elapsed:ds.length}
 }

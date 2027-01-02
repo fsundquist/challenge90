@@ -251,3 +251,10 @@ I demoläget kan en gammal lagrad fraktionsnyckel falla tillbaka till Iron Front
 - Kontinuitet visas som andel godkända dagar sedan start; dagens ej uppnådda mål räknas först vid dagens slut. Sjukdomspaus ingår inte i denna version.
 
 Originalfraktionerna från v1.14 är oförändrade. Inga gamla spelidentifierare förekommer i den aktuella frontendkoden. Historiska migrationsfiler och regressionsprov bevaras av revisions- och bakåtkompatibilitetsskäl. Det privata övergångsregistret och äldre RPC-adaptrar ska inte tas bort förrän äldre installerade klienter har uppdaterats.
+
+## v1.16 – personlig utveckling och frivillig paus
+1. Säkerhetskopiera databasen. Kör `supabase/migrations/20270102_v116_private_pauses.sql` efter v1.15. Kontrollera `supabase/security-check-v116.sql`: RLS true, inga direkta klientprivilegier, endast authenticated får köra pause-RPC:erna.
+2. Publicera frontend efter SQL. Ingen ändring av befintlig aktivitetsdata, XP-funktion, tidigare XP-saldo, gruppmedlemskap eller gruppresultat.
+3. Öppna **Min utveckling** på översikten för egen veckostatistik, jämförelse med samma antal förflutna dagar i föregående vecka, aktivitetsmix och distans per sport. Träningsvolym och distans är information och ger ingen ny belöning.
+
+**Paus:** välj idag eller ett datumintervall inom challengen (även tidigare/förplanerade dagar). En pausad dag utan uppnått dagsmål hoppar över den dagen i personlig streak och kontinuitet, men ökar inte antalet godkända dagar, XP eller gemensamma bidrag. Ett faktiskt uppnått mål räknas alltid normalt, även om paus sparats. Personlig kontinuitet blir inte 100 % om alla dagar är pausade: den visas som ej tillgänglig. Dagens ej avslutade mål räknas inte som missat. Pausdagar förlänger inte perioden och ändrar inte tidigare eller kommande XP-regler, veckobonuströsklar, bossar eller lagmål; endast personlig statistik skyddas. Avsluta paus från idag och framåt, eller ändra valfritt intervall. Pausdatum är privata; ingen medicinsk anledning lagras. Gruppresultat visar inte andra deltagares privata streak eller pausdatum. Pausdatum raderas vid medlems-/kontoradering.

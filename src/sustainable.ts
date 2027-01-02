@@ -16,11 +16,12 @@ export function parseSustainable(value:unknown,member:string,ids:string[]):Susta
 const category=(kind:string):'cardio'|'strength'|'mobility'|null=>
  ['Promenad','Rodd','Löpning','Cykling','Simning','Skidor','Dans'].includes(kind)?'cardio':
  kind==='Styrketräning'?'strength':['Yoga','Pilates','Rörlighet'].includes(kind)?'mobility':null
-export function sustainableProgress(c:Challenge,entries:Activity[],starts:string,now=today()){
+export function sustainableProgress(c:Challenge,entries:Activity[],starts:string,now=today(),pauses:ReadonlySet<string>=new Set()){
  const daily=sumActivityDays(entries)
  const elapsed=dates(c).filter(d=>d<=now)
  // Today's unfinished goal is not a missed day until midnight.
- const scored=elapsed.filter(d=>d!==now||dayDone(daily[d],c.goal))
+ const scored=elapsed.filter(d=>dayDone(daily[d],c.goal)||(d!==now&&!pauses.has(d)))
+ const paused=elapsed.filter(d=>pauses.has(d)&&!dayDone(daily[d],c.goal)).length
  const achieved=scored.filter(d=>dayDone(daily[d],c.goal)).length
  const weeks=weekBlocks(c).map((days,i)=>{
   const active=days.filter(d=>d>=starts&&d<=now)
@@ -32,7 +33,7 @@ export function sustainableProgress(c:Challenge,entries:Activity[],starts:string
   return {number:i+1,start:days[0],end:days.at(-1)!,done,easy,minutes,varied:Object.values(minutes).every(n=>n>=15),eligible:days.filter(d=>d>=starts).length}
  })
  const selected=Math.max(0,weeks.filter(w=>w.start<=now).length-1)
- return {achieved,elapsed:scored.length,percent:scored.length?Math.round(100*achieved/scored.length):null,weeks,current:weeks[selected],selected}
+ return {achieved,elapsed:scored.length,paused,percent:scored.length?Math.round(100*achieved/scored.length):null,weeks,current:weeks[selected],selected}
 }
 // Used by the offline demo only; production scores come from the server.
 export function demoSustainable(c:Challenge,entries:Activity[],group:Daily[],starts:string,now=today()):SustainableScore{

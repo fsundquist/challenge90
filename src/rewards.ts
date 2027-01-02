@@ -42,12 +42,12 @@ export type Achievement = {
   id:string; icon:string; name:string; description:string;
   current:number; target:number; unlocked:boolean
 }
-export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='iron_frontier',legacyBefore?:string,balanceBefore?:string) {
+export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='iron_frontier',legacyBefore?:string,balanceBefore?:string,pauses:ReadonlySet<string>=new Set()) {
   const elapsed = dates(c).filter(d => d <= now)
   const validDates = new Set(elapsed)
   const valid = entries.filter(e => validDates.has(e.activity_date) && e.minutes > 0)
   const daily = sumActivityDays(valid)
-  const s = stats(c, daily, now)
+  const s = stats(c, daily, now,pauses)
   const types = new Set(valid.filter(e => kinds.includes(e.kind as typeof kinds[number])).map(e => e.kind)).size
   // A comeback is a 7-day run AFTER a missed day and at least one earlier completed day.
   // Today does not count as missed until it ends.
@@ -65,8 +65,8 @@ export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDa
     ({id, icon, name, description, current:Math.min(current,target),target,unlocked:current>=target})
   const achievements = [
     badge('first','🎯','Första steget','Första godkända dagen',s.done,1),
-    badge('streak7','🔥','On fire','7 godkända dagar i rad',s.best,7),
-    badge('streak14','⚡','Unstoppable','14 godkända dagar i rad',s.best,14),
+    badge('streak7','🔥','On fire','7 godkända dagar i rad (pausdagar hoppas över)',s.best,7),
+    badge('streak14','⚡','Unstoppable','14 godkända dagar i rad (pausdagar hoppas över)',s.best,14),
     badge('bronze','🥉','Brons','30 godkända dagar',s.done,30),
     badge('silver','🥈','Silver','60 godkända dagar',s.done,60),
     badge('legend','🏆','Legend','90 godkända dagar',s.done,90),
