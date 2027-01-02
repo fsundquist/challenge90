@@ -1,55 +1,80 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type CSSProperties} from 'react'
 import {Pause,Play} from 'lucide-react'
+import bossAtlas from './assets/boss-atlas.webp'
+import {WIDTH,HEIGHT,drawPortrait,portraitCell} from './bossPortrait'
 
-const sources=import.meta.glob('./assets/boss-motion/*.mp4',{eager:true,query:'?url',import:'default'}) as Record<string,string>
 const preference='challenge90-boss-motion'
 function enabledByDefault(){try{return localStorage.getItem(preference)!=='off'}catch{return true}}
+const reducedQuery='(prefers-reduced-motion: reduce)'
+let reducedOverride=false
 
 export function BossMotion({number,weak,defeated}:{number:number;weak:boolean;defeated:boolean}){
- const host=useRef<HTMLDivElement>(null)
- const video=useRef<HTMLVideoElement>(null)
+ const host=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null)
  const [enabled,setEnabled]=useState(enabledByDefault)
- const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const [reduced,setReduced]=useState(()=>window.matchMedia(reducedQuery).matches)
+ const [override,setOverride]=useState(()=>reducedOverride)
  const [visible,setVisible]=useState(false)
  const [foreground,setForeground]=useState(()=>!document.hidden)
- const [playing,setPlaying]=useState(false)
- const [blocked,setBlocked]=useState(false)
+ const [ready,setReady]=useState(false)
  const [failed,setFailed]=useState(false)
- const src=sources['./assets/boss-motion/boss-'+String(number).padStart(2,'0')+'.mp4']
+ const {index,profile}=portraitCell(number)
  useEffect(()=>{
-  const media=window.matchMedia('(prefers-reduced-motion: reduce)')
-  const motion=()=>setReduced(media.matches)
+  const media=window.matchMedia(reducedQuery)
+  const motion=()=>{setReduced(media.matches);reducedOverride=false;setOverride(false)}
   const visibility=()=>setForeground(!document.hidden)
-  media.addEventListener('change',motion);document.addEventListener('visibilitychange',visibility)
+  if(media.addEventListener)media.addEventListener('change',motion);else media.addListener(motion)
+  document.addEventListener('visibilitychange',visibility)
   let observer:IntersectionObserver|undefined
   if('IntersectionObserver' in window&&host.current){
-   observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{threshold:0.1})
+   observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{threshold:0})
    observer.observe(host.current)
   }else setVisible(true)
-  return()=>{observer?.disconnect();media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',visibility)}
+  return()=>{observer?.disconnect();if(media.removeEventListener)media.removeEventListener('change',motion);else media.removeListener(motion);document.removeEventListener('visibilitychange',visibility)}
  },[])
- const active=!!src&&enabled&&!reduced&&!defeated&&visible&&foreground&&!failed
+ const permitted=enabled&&(!reduced||override)
+ const active=permitted&&visible&&foreground
  useEffect(()=>{
-  setPlaying(false)
-  if(!active)return
-  const el=video.current
-  if(el){el.muted=true;el.play().catch(()=>{if(video.current===el)setBlocked(true)})}
- },[active,src])
- useEffect(()=>{if(video.current)video.current.playbackRate=weak ? .75 : 1},[weak,active])
- function toggle(){
-  if(blocked&&video.current){
-   setBlocked(false)
-   video.current.play().catch(()=>setBlocked(true))
-   return
+  setReady(false)
+  if(!active||failed)return
+  const el=canvas.current
+  if(!el)return
+  let ctx:CanvasRenderingContext2D|null
+  try{ctx=el.getContext('2d',{alpha:false})}catch{setFailed(true);return}
+  if(!ctx){setFailed(true);return}
+  const context=ctx
+  const art=new Image()
+  let cancelled=false,frame=0,last=-Infinity,start=0
+  // Decode the same locally cached atlas as the static portrait. Only run
+  // while visible and in the foreground; repaint at most 25 times/second.
+  const tick=(ts:number)=>{
+   if(cancelled)return
+   if(!start)start=ts
+   if(ts-last>=40){
+    try{drawPortrait(context,art,number,(ts-start)/1000,weak,defeated)}
+    catch{setFailed(true);setReady(false);return}
+    if(last===-Infinity)setReady(true)
+    last=ts
+   }
+   frame=requestAnimationFrame(tick)
   }
-  const next=!enabled
-  setEnabled(next);setBlocked(false)
+  art.onload=()=>{if(!cancelled)frame=requestAnimationFrame(tick)}
+  art.onerror=()=>{if(!cancelled)setFailed(true)}
+  art.src=bossAtlas
+  return()=>{cancelled=true;cancelAnimationFrame(frame);art.onload=null;art.onerror=null}
+ },[active,failed,number,weak,defeated])
+ function toggle(){
+  const next=!permitted
+  setEnabled(next)
+  if(reduced){reducedOverride=next;setOverride(next)}
   try{localStorage.setItem(preference,next?'on':'off')}catch{}
  }
- const paused=!enabled||blocked
- return <div ref={host} className="boss-motion-layer">
-  {active&&<video ref={video} className={'boss-motion-video'+(playing?' is-playing':'')} src={src} muted loop playsInline autoPlay preload="none" aria-hidden="true" tabIndex={-1}
-   onPlaying={()=>{setPlaying(true);setBlocked(false)}} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false)}}/>}
-  {!!src&&!defeated&&!reduced&&!failed&&<button type="button" className="boss-motion-control" aria-label={paused?'Spela bossanimation':'Pausa bossanimation'} title={paused?'Spela bossanimation':'Pausa bossanimation'} onClick={toggle}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
+ const live=active&&ready&&!failed
+ const label=permitted?'Pausa bossanimation':'Spela bossanimation'
+ // CSS is an independent fallback while the canvas loads or is unavailable.
+ // No HTMLMediaElement, playback permission or codec is required.
+ return <div ref={host} className="boss-motion-layer" data-motion={!permitted?'paused':!active?'waiting':live?'live':'fallback'}>
+  {active&&<div className={'boss-motion-fallback'+(live?' is-hidden':'')} aria-hidden="true" style={{backgroundImage:`url(${bossAtlas})`,backgroundPosition:`${(index%4)/3*100}% ${Math.floor(index/4)/3*100}%`,'--boss-glow':profile.color} as CSSProperties}/>}
+  {active&&!failed&&<canvas ref={canvas} width={WIDTH} height={HEIGHT} className={'boss-motion-canvas'+(live?' is-playing':'')} aria-hidden="true"/>}
+  <button type="button" className="boss-motion-control" aria-label={label} title={label} onClick={toggle}>{permitted?<Pause size={16}/>:<Play size={16}/>}</button>
  </div>
 }

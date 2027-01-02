@@ -207,17 +207,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(min-width:640px){.boss-card .boss-portrait{max-height:420px;aspect-ratio:3/2;width:100%;max-width:630px;margin-inline:auto}}
 [data-appearance=retro] .boss-caption .boss-name{border:0;padding:0}
 
-/* v1.8: moving portraits. The atlas remains visible until playback starts. */
+/* v1.18: local canvas portraits; CSS animation is independent of media playback. */
 .boss-motion-layer{position:absolute;inset:0;pointer-events:none}
-.boss-motion-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease;pointer-events:none}
-.boss-motion-video.is-playing{opacity:1}
-.boss-motion-control{position:absolute;z-index:3;top:48px;right:12px;width:40px;height:40px;display:grid;place-items:center;pointer-events:auto;background:#101725d9;color:#fff;border:1px solid #ffffff70;border-radius:8px;box-shadow:0 2px 6px #0006}
+.boss-motion-canvas,.boss-motion-fallback{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.boss-motion-canvas{object-fit:cover;opacity:0}
+.boss-motion-canvas.is-playing{opacity:1}
+.boss-motion-fallback{background-size:400% 400%;background-repeat:no-repeat;animation:boss-idle 5s ease-in-out infinite;transform:scale(1.09);overflow:hidden}
+.boss-motion-fallback:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 40%,var(--boss-glow),transparent 65%);mix-blend-mode:screen;opacity:.1;animation:boss-glow 4.5s ease-in-out infinite}
+.boss-motion-fallback.is-hidden{visibility:hidden;animation-play-state:paused}
+.boss-motion-fallback.is-hidden:after{animation-play-state:paused}
+@keyframes boss-idle{0%,100%{transform:scale(1.09) translate(-1.6%,.8%)}50%{transform:scale(1.14) translate(1.6%,-.8%)}}
+@keyframes boss-glow{0%,100%{opacity:.07;transform:translateX(-11%)}50%{opacity:.20;transform:translateX(11%)}}
+.boss-motion-control{position:absolute;z-index:3;top:48px;right:12px;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;background:#101725e8;color:#fff;border:1px solid #ffffff90;border-radius:8px;box-shadow:0 2px 6px #0006}
 .boss-motion-control:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.boss-weakened .boss-art,.boss-weakened .boss-motion-video{filter:saturate(.6) brightness(.83)}
-.boss-defeated .boss-art{filter:saturate(.3) brightness(.7)}
-.boss-taking-hit .boss-art,.boss-taking-hit .boss-motion-video{animation:boss-recoil .48s ease-out}
+.boss-weakened .boss-art,.boss-weakened .boss-motion-canvas,.boss-weakened .boss-motion-fallback{filter:saturate(.6) brightness(.83)}
+.boss-weakened .boss-motion-fallback{animation-duration:7s}
+.boss-defeated .boss-art,.boss-defeated .boss-motion-canvas,.boss-defeated .boss-motion-fallback{filter:saturate(.3) brightness(.7)}
+.boss-defeated .boss-motion-fallback{animation-duration:12s}
+.boss-taking-hit .boss-art,.boss-taking-hit .boss-motion-canvas{animation:boss-recoil .48s ease-out}
 @keyframes boss-recoil{0%,100%{transform:scale(1.002)} 24%{transform:scale(1.025) translateX(-.6%)} 55%{transform:scale(1.015) translateX(.35%)}}
-@media(prefers-reduced-motion:reduce){.boss-motion-video{transition:none}.boss-taking-hit .boss-art,.boss-taking-hit .boss-motion-video{animation:none}}
+@media(prefers-reduced-motion:reduce){.boss-taking-hit .boss-art,.boss-taking-hit .boss-motion-canvas{animation:none}}
 
 /* Privacy dialogs use the browser's modal focus management on mobile and desktop. */
 .privacy-dialog{margin:auto;box-shadow:0 12px 40px #0005}
