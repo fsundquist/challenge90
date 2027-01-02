@@ -1,3 +1,4 @@
+import type {SustainableScore,sustainableProgress} from './sustainable'
 import {FACTIONS,type Faction} from './factions'
 import {balanceInfo} from './balance'
 import {bossInfo} from './boss'
@@ -41,7 +42,7 @@ export type Achievement = {
   id:string; icon:string; name:string; description:string;
   current:number; target:number; unlocked:boolean
 }
-export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='iron_frontier',legacyBefore?:string) {
+export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDaily:Daily[]=[], faction:Faction='iron_frontier',legacyBefore?:string,balanceBefore?:string) {
   const elapsed = dates(c).filter(d => d <= now)
   const validDates = new Set(elapsed)
   const valid = entries.filter(e => validDates.has(e.activity_date) && e.minutes > 0)
@@ -73,7 +74,7 @@ export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDa
     badge('comeback','🤝','Comeback','7 dagar i rad efter en missad dag',comebackBest,7),
   ]
   const w=weekInfo(c,daily,groupDaily,now)
-  const balance=legacyBefore?balanceInfo(c,valid,now):null
+  const balance=legacyBefore?balanceInfo(c,balanceBefore?valid.filter(a=>a.activity_date<balanceBefore):valid,now):null
   const boss=legacyBefore?bossInfo(c,groupDaily,now):null
   if(balance)achievements.push(
     badge('balanced4','🛡️','Balanced Warrior','4 balanserade träningsveckor',balance.balanced,4),
@@ -85,6 +86,21 @@ export function getRewards(c:Challenge, entries:Activity[], now=today(), groupDa
   if(boss)achievements.push(badge('boss1','⚔️','Raid Team','Gruppen besegrade sin första boss',boss.wins,1),badge('boss13','🌟','Boss Master','Gruppen besegrade alla veckobossar',boss.wins,boss.weeks.length))
   const bonuses={...sharedBonuses(c,daily,groupDaily,now,legacyBefore),...activityBonuses(c,valid,now,legacyBefore),weekly:w.weekly,group:w.group,balance:balance?.xp||0,boss:boss?.xp||0}
   const bonus=Object.values(bonuses).reduce((a,b)=>a+b,0)
-  return {...levelProgress(s.done,bonus,faction),bonuses,base:s.done*XP_PER_DAY,legacyBefore,balance,boss, achievements, unlocked:achievements.filter(a=>a.unlocked).length}
+  return {...levelProgress(s.done,bonus,faction),bonuses,base:s.done*XP_PER_DAY,legacyBefore,balance,boss, achievements, unlocked:achievements.filter(a=>a.unlocked).length,sustainable:null as SustainableScore|null,xpAvailable:true}
 }
 export type Rewards = ReturnType<typeof getRewards>
+
+// Existing level thresholds and earned achievements remain independent of the scoring policy.
+export function withSustainableRewards(reward:Rewards,score:SustainableScore|null,progress?:ReturnType<typeof sustainableProgress>):Rewards{
+ if(!score)return {...reward,xpAvailable:false}
+ const legacy=new Set(['balanced4','strength20','cardio8','easy8','balanced10'])
+ const achievements=reward.achievements.map(a=>legacy.has(a.id)?{...a,description:a.description+' · tidigare regler'}:a)
+ if(progress){
+  const badge=(id:string,icon:string,name:string,description:string,current:number,target:number):Achievement=>({id,icon,name,description,current:Math.min(current,target),target,unlocked:current>=target})
+  achievements.push(badge('v115_regular','🎯','Hitta rytmen','Fem godkända dagar under en ny bonusvecka',progress.weeks.filter(w=>w.done>=5).length,1),
+   badge('v115_balanced','🌿','Balanced Athlete','Kondition, styrka och rörlighet i samma vecka',progress.weeks.filter(w=>w.varied).length,1),
+   badge('v115_recovery','🧘','Lugn rytm','Två lugna aktivitetsdagar i samma vecka',progress.weeks.filter(w=>w.easy>=2).length,1),
+   badge('v115_comeback','🤝','Tillbaka i din takt','Återkomst efter minst tre missade dagar',score.comeback?1:0,1))
+ }
+ return {...reward,...levelProgress(0,score.xp,reward.faction),sustainable:score,xpAvailable:true,achievements,unlocked:achievements.filter(a=>a.unlocked).length}
+}

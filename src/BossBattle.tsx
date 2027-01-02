@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Shield,ChevronLeft,ChevronRight,Swords,Trophy,Users,Leaf,Heart} from 'lucide-react'
-import {BOSS_DAY_DAMAGE,BOSS_TEAM_DAMAGE,BOSS_WIN_XP,type BossInfo} from './boss'
+import {BOSS_DAY_DAMAGE,BOSS_TEAM_DAMAGE,type BossInfo} from './boss'
 import {dayLabel} from './domain'
 import bossAtlas from './assets/boss-atlas.webp'
 import {BossMotion} from './BossMotion'
@@ -47,7 +47,7 @@ function BossCard({info,week,onOpen}:{info:BossInfo;week:BossInfo['current'];onO
     </div>
     <div className="boss-health-label text-sm"><span>{week.damage.toLocaleString('sv-SE')} damage</span><span className="font-bold">{100-Math.round(remainingPercent)} % besegrad</span></div>
    </div>
-   <div className="flex items-center gap-2 text-sm"><Trophy size={18} className="text-app-strong"/><b>{week.won?'Alla har fått':'Belöning till alla:'} {BOSS_WIN_XP} XP</b></div>
+   <div className="flex items-center gap-2 text-sm"><Trophy size={18} className="text-app-strong"/><b>{week.won?'Gemensamt mål uppnått!':'Gemensamt mål – alla bidrag räknas'}</b></div>
   </>}
   {onOpen&&<button className="secondary w-full" onClick={onOpen}>Boss Battles</button>}
  </section>
@@ -57,7 +57,7 @@ function CalmGoal({info,week,mode,onOpen}:{info:BossInfo;week:BossInfo['current'
  const Icon=mode==='garden'?Leaf:Heart
  return <section className="panel space-y-4" aria-label="Gemensamt veckomål">
   <div className="flex items-center gap-3"><div className="rounded-2xl bg-app-tint p-3 text-app-strong"><Icon size={28}/></div><div><h2 className="font-bold text-xl">{mode==='garden'?'Gruppens odling':'Gemensamt veckomål'}</h2><p className="muted">Vecka {week.number} · {dayLabel(week.start)} – {dayLabel(week.end)}</p></div></div>
-  {info.enabled?<><div className="flex justify-between gap-2 text-sm font-bold"><span>{week.won?'Målet uppnått!':'Tillsammans mot målet'}</span><span>{achieved} %</span></div><div role="progressbar" aria-label="Gemensamt veckomål" aria-valuenow={achieved} aria-valuemax={100} aria-valuemin={0} className="h-4 bg-app-track rounded-full overflow-hidden"><div className="bg-app-progress h-full rounded-full" style={{width:achieved+'%'}}/></div><p className="muted">{Math.min(week.damage,week.hp).toLocaleString('sv-SE')} / {week.hp.toLocaleString('sv-SE')} poäng · {BOSS_WIN_XP} XP till alla när målet är uppnått.</p></>:<p className="muted">Målet aktiveras när minst två personer deltar.</p>}
+  {info.enabled?<><div className="flex justify-between gap-2 text-sm font-bold"><span>{week.won?'Målet uppnått!':'Tillsammans mot målet'}</span><span>{achieved} %</span></div><div role="progressbar" aria-label="Gemensamt veckomål" aria-valuenow={achieved} aria-valuemax={100} aria-valuemin={0} className="h-4 bg-app-track rounded-full overflow-hidden"><div className="bg-app-progress h-full rounded-full" style={{width:achieved+'%'}}/></div><p className="muted">{Math.min(week.damage,week.hp).toLocaleString('sv-SE')} / {week.hp.toLocaleString('sv-SE')} poäng · varje deltagare bidrar lika.</p></>:<p className="muted">Målet aktiveras när minst två personer deltar.</p>}
   {onOpen&&<button className="secondary w-full" onClick={onOpen}>Gemensamt veckomål</button>}
  </section>
 }
@@ -73,6 +73,6 @@ export function BossPage({info,members,onBack,mode='modern'}:{info:BossInfo;memb
   <div className="flex justify-between items-center gap-2"><button className="secondary !p-2" aria-label={calm?'Föregående vecka':'Föregående boss'} disabled={w.number<=1} onClick={()=>setIndex(i=>i-1)}><ChevronLeft/></button><p className="font-bold">Vecka {w.number}</p><button className="secondary !p-2" aria-label={calm?'Nästa vecka':'Nästa boss'} disabled={w.number-1>=last} onClick={()=>setIndex(i=>i+1)}><ChevronRight/></button></div>
   {calm?<CalmGoal info={info} week={w} mode={mode}/>:<BossCard info={info} week={w}/>}
   {info.enabled&&<section className="panel space-y-3"><h2 className="font-bold flex items-center gap-2"><Users size={20} className="text-app-strong"/> Gruppens bidrag</h2>{members.map((m,i)=><div key={m.id} className="flex items-center justify-between gap-2 border-t border-app-line pt-3"><span className="min-w-0 break-words">{m.name}</span><b className="shrink-0 tabular-nums">{w.contributions[i]?.toLocaleString('sv-SE')} {unit}</b></div>)}<div className="border-t border-app-line pt-3 flex justify-between gap-2"><p className="flex items-center gap-2">{calm?<Heart size={16}/>:<Swords size={16}/>} {calm?'Gemensam bonus':'Gemensam attackbonus'}</p><b>{w.teamDamage} {unit}</b></div></section>}
-  <section className="panel space-y-2"><h2 className="font-bold flex items-center gap-2"><Shield size={20} className="text-app-strong"/> {calm?'Så fungerar målet':'Så fungerar striden'}</h2><p className="text-sm">{BOSS_DAY_DAMAGE} {unit} per godkänt dagsmål, max ett bidrag per person och dag. {BOSS_TEAM_DAMAGE} extra gemensamma {unit} när alla uppnått dagsmålet en avslutad dag.</p><p className="text-sm">{calm?'Veckomålet':'Bossens HP'} motsvarar cirka 80 % av gruppens möjliga dagsmål. Ni behöver inte alla träna varje dag. Vila när det behövs; inga personliga bestraffningar. Allas XP räknas om vid ändrade registreringar eller medlemskap.</p><p className="muted">{calm?'Uppnådda veckomål':'Besegrade bossar'}: {info.wins}/{info.weeks.length} · {info.xp} XP</p></section>
+  <section className="panel space-y-2"><h2 className="font-bold flex items-center gap-2"><Shield size={20} className="text-app-strong"/> {calm?'Så fungerar målet':'Så fungerar striden'}</h2><p className="text-sm">{BOSS_DAY_DAMAGE} {unit} per godkänt dagsmål, max ett bidrag per person och dag. {BOSS_TEAM_DAMAGE} extra gemensamma {unit} när alla uppnått dagsmålet en avslutad dag.</p><p className="text-sm">{calm?'Veckomålet':'Bossens HP'} motsvarar cirka 80 % av gruppens möjliga dagsmål. Ni behöver inte alla träna varje dag. Vila när det behövs; inga personliga bestraffningar. Bossresultat räknas om vid ändrade registreringar eller medlemskap. Tidigare intjänad XP har sparats; bossar ger nu märken och gemensamma mål.</p><p className="muted">{calm?'Uppnådda veckomål':'Besegrade bossar'}: {info.wins}/{info.weeks.length}</p></section>
  </div>
 }

@@ -233,3 +233,21 @@ Kör `supabase/migrations/20270102_v114_faction_keys.sql` före publicering. Fö
 Äldre redan installerade PWA-klienter använder oförändrade äldre RPC-namn, som via en låst uppslagstabell i `challenge90_admin` översätter sina tidigare nycklar vid läsning och skrivning. Nya klienter använder bara `get_group_faction_keys` och `set_faction_key`; ingen direkt klientåtkomst till uppslagstabell eller andra medlemmars inställningar. Det gör att SQL kan köras före GitHub Pages-deployment utan att nollställa fraktioner för gamla klienter. De äldre värdena förekommer bara i migrationshistoriken, testfixtures och kompatibilitetsuppgifterna, inte i den nya frontendkoden eller den nya API-ytan. Avveckla de gamla RPC-funktionerna och uppslagstabellen först efter att gamla installerade klienter säkert inte längre används. Ändra inte gamla, redan körda migrationsfiler.
 
 I demoläget kan en gammal lagrad fraktionsnyckel falla tillbaka till Iron Frontier; registrerade demopass bevaras. Riktiga kontons val migreras i Supabase. Ladda om installerade PWA:er efter publicering. Testa med `npm test`, `node tests/faction-keys-db.mjs`, `npm run build` och mobiltesterna; `supabase/security-check.sql` har utökats med en skrivskyddad kontroll av de nya nycklarna.
+
+## v1.15 – hållbara träningsvanor
+1. Säkerhetskopiera databasen före migrering. Kör `supabase/migrations/20270102_v115_sustainable_xp.sql` i Supabase SQL Editor **efter v1.14, före publicering av v1.15**. Migreringen är transaktionell och kan köras igen utan att ge ny öppnings-XP.
+2. Kontrollera `supabase/security-check-v115.sql`. Kör tester och publicera frontend.
+3. Be deltagarna öppna/uppdatera appen så att senaste PWA-versionen används.
+
+Öppningssaldot beräknas exakt enligt v1.14 vid migrering i svensk tid. Nya bonusar gäller från nästa kalenderdag. Historiska dagar som redan krediterats ger inte dubbla 100 XP; ett tidigare ej krediterat dagsmål kan fortfarande ge grund-XP. Tidigare intjänad XP finns kvar även om gamla regler upphör. Träningshistorik, medlemskap och val ändras inte. Endast medlemmen ser sin bonusuppdelning; gruppen ser totala XP. Saldot raderas via medlemskapets kaskad vid kontoradering. Nya XP beräknas från aktuella registreringar och kan ändras vid korrigering.
+
+- 100 XP per godkänd dag (30 min eller 5 km löpning).
+- Per challengevecka: 75 XP vid fem godkända dagar, ytterligare 100 vid sju. Övergångsveckan räknar bara nya bonusdagar.
+- 100 XP per vecka om kondition, styrka och rörlighet vardera når 15 min. Dans räknas som kondition; yoga/pilates/rörlighet räknas som rörlighet. Övrigt räknas till dagsmålet men inte till kategoribonusen.
+- 30 XP per lugn dag (minst 30 min, samtliga pass nivå 1–2), högst två per vecka. Vila när det behövs; bonusen är ingen medicinsk rekommendation.
+- 50 XP en gång per challenge för återkomst efter minst tre missade dagar sedan tidigare framgång.
+- Befintlig lagbonus 10 XP per avslutad dag då gruppen når dagsmålet (minst två deltagare) fortsätter enligt nya datumgränsen.
+- Gamla bonusar (inklusive intensitet, träningslängd, gamla veckomissioner, balans och boss-XP) ingår i det sparade saldot. Bossar, märken och veckomål finns kvar som gemensam/statistisk progression utan nya gamla XP-bonusar.
+- Kontinuitet visas som andel godkända dagar sedan start; dagens ej uppnådda mål räknas först vid dagens slut. Sjukdomspaus ingår inte i denna version.
+
+Originalfraktionerna från v1.14 är oförändrade. Inga gamla spelidentifierare förekommer i den aktuella frontendkoden. Historiska migrationsfiler och regressionsprov bevaras av revisions- och bakåtkompatibilitetsskäl. Det privata övergångsregistret och äldre RPC-adaptrar ska inte tas bort förrän äldre installerade klienter har uppdaterats.

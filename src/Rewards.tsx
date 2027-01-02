@@ -2,10 +2,11 @@ import {Award,ChevronRight,Lock,Sparkles,Trophy} from 'lucide-react'
 import {type Rewards, type Achievement} from './rewards'
 
 import {FACTIONS,factionStyle,type Faction} from './factions'
-import {APPEARANCES,isNewWorld,calmWorld,type Appearance} from './appearance'
+import {APPEARANCES,isNewWorld,type Appearance} from './appearance'
 
 const format=(n:number)=>n.toLocaleString('sv-SE')
 function LevelCard({reward,mode}:{reward:Rewards;mode:Appearance}) {
+  if(!reward.xpAvailable)return <section className="panel"><h2 className="font-bold">Din XP</h2><p className="muted">Tillfälligt otillgänglig. Dina sparade XP finns kvar.</p></section>
   const {level,next,xp,percent,remainingXp,faction,levels}=reward
   return <section className="level-panel rounded-3xl bg-app-tint border border-app-tint-edge p-5 sm:p-6 space-y-4">
     <div className="flex items-center gap-3">
@@ -45,23 +46,23 @@ export function RewardsPage({reward,onFactionChange,canChange,mode='modern'}:{re
   return <>
     <div><h1 className="text-3xl font-black tracking-tight">Din utveckling</h1><p className="muted mt-1">Varje godkänd dag räknas.</p></div>
     <LevelCard reward={reward} mode={mode}/>
-    {!isNewWorld(mode)&&<section className="panel space-y-3"><h2 className="text-xl font-bold">Välj fraktion</h2><p className="muted">Samma XP, olika unit-namn. Du kan byta när du vill.</p><div className="grid grid-cols-3 gap-2" role="group" aria-label="Välj fraktion">{(Object.keys(FACTIONS) as Faction[]).map(f=><button key={f} type="button" aria-pressed={reward.faction===f} disabled={!canChange} onClick={()=>onFactionChange(f)} className={`faction-option rounded-xl border p-3 text-center min-w-0 ${reward.faction===f?factionStyle[f].selected:'bg-app-surface border-app-border'}`}><div className={`mx-auto rounded-full w-9 h-9 grid place-items-center font-black ${factionStyle[f].tile} ${factionStyle[f].ink}`}>{FACTIONS[f].name[0]}</div><p className="text-sm font-bold mt-2 break-words">{FACTIONS[f].name}</p><p className="text-[11px] text-app-muted break-words">{FACTIONS[f].units[reward.level.level-1]}</p></button>)}</div>{!canChange&&<p className="muted">Fraktionsvalet är tillfälligt otillgängligt.</p>}</section>}
-    <section className="panel space-y-3"><h2 className="text-xl font-bold">Dina XP</h2>{[
-     ['Godkända dagar',reward.base,'100 XP per dag'],
-     [reward.balance?'Tidigare träningsledarbonus':'Dagens träningsledare',reward.bonuses.leader,reward.balance?`Dagar före ${reward.legacyBefore} enligt tidigare XP-regler. Ingen ny bonus för längst pass.`:'25 XP efter dagens slut, max 60 min räknas. Minst två godkända deltagare, delad bonus vid lika.'],
-     ['Streakbonus',reward.bonuses.streak,'50 XP per helt sjudagarsblock i en streak'],
-     ['Variation',reward.bonuses.variation,'20 XP per aktivitetstyp med sammanlagt minst 30 min'],
-     [reward.balance?'Tidigare intensitetsbonus':'Intensitet',reward.bonuses.intensity,reward.balance?`Dagar före ${reward.legacyBefore} enligt tidigare XP-regler. Intensitet ger inte längre någon direkt bonus.`:'5 XP per dag med minst 30 min på nivå 3–5; ingen extra bonus för högre intensitet'],
-     ['Veckoutmaningar',reward.bonuses.weekly,'40 XP per klar veckoutmaning'],
-     ['Lagbonus',reward.bonuses.group,'10 XP per avslutad dag då alla deltagare nått sitt dagsmål (minst två deltagare)'],
-     ...(reward.balance?[['Träningsbalans',reward.bonuses.balance,'Upp till 200 XP per vecka för fyra balanserade mål'],[calmWorld(mode)?'Gemensamma veckomål':'Boss Battles',reward.bonuses.boss,calmWorld(mode)?'100 XP per uppnått gemensamt mål':'100 XP per besegrad boss till hela gruppen']]:[])
-    ].map(([label,xp,desc])=><div key={label} className="border-t border-app-line pt-3 flex items-start gap-3"><div className="flex-1"><p className="font-bold">{label}</p><p className="muted text-xs">{desc}</p></div><b className="shrink-0 text-app-strong">+{format(Number(xp))} XP</b></div>)}</section>
+    {!isNewWorld(mode)&&<section className="panel space-y-3"><h2 className="text-xl font-bold">Välj fraktion</h2><p className="muted">Samma XP, olika nivånamn. Du kan byta när du vill.</p><div className="grid grid-cols-3 gap-2" role="group" aria-label="Välj fraktion">{(Object.keys(FACTIONS) as Faction[]).map(f=><button key={f} type="button" aria-pressed={reward.faction===f} disabled={!canChange} onClick={()=>onFactionChange(f)} className={`faction-option rounded-xl border p-3 text-center min-w-0 ${reward.faction===f?factionStyle[f].selected:'bg-app-surface border-app-border'}`}><div className={`mx-auto rounded-full w-9 h-9 grid place-items-center font-black ${factionStyle[f].tile} ${factionStyle[f].ink}`}>{FACTIONS[f].name[0]}</div><p className="text-sm font-bold mt-2 break-words">{FACTIONS[f].name}</p><p className="text-[11px] text-app-muted break-words">{reward.xpAvailable?FACTIONS[f].units[reward.level.level-1]:'–'}</p></button>)}</div>{!canChange&&<p className="muted">Fraktionsvalet är tillfälligt otillgängligt.</p>}</section>}
+    {reward.sustainable&&<section className="panel space-y-3"><h2 className="text-xl font-bold">Dina XP</h2>{[
+     ['Tidigare intjänad XP',reward.sustainable.opening,'Sparat saldo vid övergången till nya regler'],
+     ['Nya godkända dagar',reward.sustainable.base,'100 XP per dag – tidigare krediterade dagar räknas inte igen'],
+     ['Kontinuitet',reward.sustainable.consistency,'75 XP vid fem dagar, ytterligare 100 XP vid sju under en challengevecka'],
+     ['Balanced Athlete',reward.sustainable.variation,'100 XP för kondition, styrka och rörlighet (minst 15 min i varje kategori)'],
+     ['Återhämtning',reward.sustainable.recovery,'30 XP per lugn aktivitetsdag, högst två per vecka'],
+     ['Comeback',reward.sustainable.comeback,'50 XP vid återkomst efter minst tre missade dagar, en gång per challenge'],
+     ['Lagbonus',reward.sustainable.team,'10 XP per avslutad dag då alla i gruppen når dagsmålet (minst två deltagare)']
+    ].map(([label,xp,desc])=><div key={label} className="border-t border-app-line pt-3 flex items-start gap-3"><div className="flex-1"><p className="font-bold">{label}</p><p className="muted text-xs">{desc}</p></div><b className="shrink-0 text-app-strong">+{format(Number(xp))} XP</b></div>)}
+    <p className="muted">Ingen bonus för högsta intensitet eller längsta pass. Vila när du behöver.</p></section>}
     <section className="panel space-y-4">
       <div className="flex items-center justify-between gap-2"><h2 className="text-xl font-bold">Achievements</h2><span className="text-sm font-bold text-app-strong tabular-nums">{reward.unlocked}/{reward.achievements.length}</span></div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{reward.achievements.map(a=><Badge key={a.id} a={a}/>)}</div>
     </section>
     <section className="panel"><h2 className="text-xl font-bold mb-3">Nivåer</h2><div className="space-y-1">
-      {reward.levels.map(l=><div key={l.level} className={`flex items-center gap-3 rounded-xl px-3 py-3 ${l.level===reward.level.level?'bg-app-tint':'border-b border-app-line'}`}>
+      {reward.levels.map(l=><div key={l.level} className={`flex items-center gap-3 rounded-xl px-3 py-3 ${reward.xpAvailable&&l.level===reward.level.level?'bg-app-tint':'border-b border-app-line'}`}>
         <span className="text-sm font-bold text-app-muted w-12">Nivå {l.level}</span><b className="min-w-0 flex-1 break-words">{l.title}</b><span className="text-sm tabular-nums">{format(l.xp)} XP</span>
       </div>)}
     </div></section>

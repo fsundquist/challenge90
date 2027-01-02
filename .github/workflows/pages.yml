@@ -25,6 +25,7 @@ jobs:
       - run: node tests/poll-db.mjs
       - run: node tests/worlds-db.mjs
       - run: node tests/faction-keys-db.mjs
+      - run: node tests/sustainable-db.mjs
       - name: Require production configuration
         if: github.event_name != 'pull_request'
         run: |

@@ -28,7 +28,7 @@ with sync_playwright() as p:
     nav('Översikt')
     page.get_by_role('button',name='Träningsbalans',exact=True).click()
     page.get_by_role('heading',name='Träningsbalans',exact=True).wait_for()
-    assert page.get_by_role('progressbar',name='Lugna dagar',exact=True).get_attribute('aria-valuenow')=='1'
+    assert page.get_by_role('progressbar',name='Lugna aktivitetsdagar',exact=True).get_attribute('aria-valuenow')=='1'
     page.screenshot(path='/tmp/c90-v16-balance.png')
     page.get_by_role('button',name='Föregående balansvecka').click()
     page.get_by_role('button',name='Nästa balansvecka').click()
@@ -42,8 +42,8 @@ with sync_playwright() as p:
     assert boss()==before+100
     nav('Översikt')
     page.get_by_role('button',name='Träningsbalans',exact=True).click()
-    assert page.get_by_role('progressbar',name='Kondition',exact=True).get_attribute('aria-valuenow')=='60'
-    assert page.get_by_role('progressbar',name='Lugna dagar',exact=True).get_attribute('aria-valuenow')=='0'
+    assert page.get_by_role('progressbar',name='Kondition',exact=True).get_attribute('aria-valuenow')=='15'
+    assert page.get_by_role('progressbar',name='Lugna aktivitetsdagar',exact=True).get_attribute('aria-valuenow')=='0'
     page.reload()
     assert boss()==before+100
     assert not errors,errors
