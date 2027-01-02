@@ -199,3 +199,11 @@ Kör `supabase/migrations/20270102_running_distance.sql` före publicering. För
 Kalender, streak, grund-XP, märken, veckoutmaningar, lagmål, leaderboard och bossdamage använder samma dagsmålsregel. Faktiska minuter visas oförändrade i totalsummor. Träningsbalansen och tidigare minutbaserade specialbonusar är oförändrade. Gruppens API visar endast datum för dagar som godkänts via löpning när minuter inte räcker; exakt löpsträcka förblir privat, även i delade feedposter. Integritetspolicyn är uppdaterad. Uppdatera installerade PWA-klienter efter publicering eftersom äldre klienter endast räknar minuter.
 
 Verifiering: `npm test`, `node tests/distance-db.mjs`, `npm run build`, `python tests/browser_distance.py` mot demoläge i produktionspreview. Inga ändringar av verklig Supabase-instans utförs i testen.
+
+## Version 1.11 – rösta om nästa funktion
+
+Kör `supabase/migrations/20270102_feature_poll.sql` före publicering. Förutsätter v1.10. Omröstningen öppnas från översikten eller gruppsidan och innehåller de 14 föreslagna funktionerna. Välj 1–3 likvärdiga alternativ. Efter sparad röst visas gruppens sammanräknade resultat, sorterat efter antal röster, med andel av deltagare som har röstat (summan kan överstiga 100 %). Rösten kan ändras eller återkallas; uppdateringsknappen hämtar aktuellt resultat. Omröstningen är öppen tills en senare version tar bort/stänger den. Håll ID 1–14 stabila för denna omröstning.
+
+En röst per medlemskap, servervaliderad och atomiskt ersatt. Inga direkta klientbehörigheter till tabellen; RPC hämtar medlemskap från inloggad användare och lämnar endast egna val samt gruppaggregat efter egen röst. Individuella val är inte synliga för andra i appen, men kan ibland härledas i små grupper. Raderade medlemskap/konton raderar även rösten. Appens demoläge har märkta exempelröster, utan koppling till livegruppen. Befintliga aktiviteter, XP och gruppinställningar ändras inte. Ingen automatisk publicering av vinnande förslag.
+
+Verifiering: `npm test`, `node tests/poll-db.mjs`, `npm run build`, `python tests/browser_poll.py` mot demoläge i produktionspreview.

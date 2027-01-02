@@ -22,6 +22,7 @@ jobs:
       - run: npm test
       - run: node tests/privacy-db.mjs
       - run: node tests/distance-db.mjs
+      - run: node tests/poll-db.mjs
       - name: Require production configuration
         if: github.event_name != 'pull_request'
         run: |
